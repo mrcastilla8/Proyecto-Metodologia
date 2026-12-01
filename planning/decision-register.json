@@ -1,0 +1,69 @@
+{
+  "schema_version": "1.0",
+  "status": "PLANIFICACION_FASE5",
+  "decisions": [
+    {
+      "id": "DEC-01",
+      "question": "Modelo generador Gemini exacto",
+      "policy": "Gemini API como opción principal; preferencia gemini-3.8-flash solo si API real soporta cuenta; no cambio de modelo sin aprobación",
+      "status": "PENDIENTE_PREFLIGHT",
+      "gate": "V0"
+    },
+    {
+      "id": "DEC-02",
+      "question": "Presupuesto e invocaciones por brazo",
+      "policy": "E=8 ilustrativo de P1; ajustar antes de corrida mediante costo real de MR (incluyendo partición 3+ llamadas); igual presupuesto o informar incomparable",
+      "status": "PENDIENTE_FACTIBILIDAD",
+      "gate": "V4"
+    },
+    {
+      "id": "DEC-03",
+      "question": "Selección de tareas P1",
+      "policy": "Objetivo dos primeras + dos adicionales en diversidad de operaciones; censo y exclusiones fijadas antes de observar veredictos",
+      "status": "PENDIENTE_CENSO",
+      "gate": "V0"
+    },
+    {
+      "id": "DEC-04",
+      "question": "OE3 vigente vs protocolo 26/11",
+      "policy": "Priorizar esfuerzo de especificación, revisión y mantenimiento de MRs; oráculos exactos complementarios por separado",
+      "status": "DECIDIDO_METODOLOGICAMENTE",
+      "gate": "V6"
+    },
+    {
+      "id": "DEC-05",
+      "question": "Afirmación cuatro tareas previas",
+      "policy": "Verificar 4 identificadores y evidencias; sin ellas proponer corrección de redacción del Capítulo 1",
+      "status": "PENDIENTE_EVIDENCIA",
+      "gate": "V5"
+    },
+    {
+      "id": "DEC-06",
+      "question": "SUT generation C2",
+      "policy": "Un intento inicial por tarea; registrar todo, no retries selectivos, congelar antes de brazos",
+      "status": "POLITICA_PROPUESTA",
+      "gate": "V0"
+    },
+    {
+      "id": "DEC-07",
+      "question": "Único revisor humano",
+      "policy": "Validación C0+GT independiente, con revisión humana de semántica; no declarar concordancia interevaluador",
+      "status": "DECIDIDO_METODOLOGICAMENTE",
+      "gate": "V1"
+    },
+    {
+      "id": "DEC-08",
+      "question": "Resultados confirmatorios",
+      "policy": "P1 descriptivo, P2 con muestra/IC/estratos y parámetros congelados tras piloto; separar datos",
+      "status": "PENDIENTE_P1",
+      "gate": "V5"
+    },
+    {
+      "id": "DEC-09",
+      "question": "Repositorio remoto",
+      "policy": "GitHub público deseado por usuario, pero NO creado/publicado hasta superar Fase 6; revisión de licencias y secretos previa",
+      "status": "PENDIENTE_FASE6",
+      "gate": "V0"
+    }
+  ]
+}

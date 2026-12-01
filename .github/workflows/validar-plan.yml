@@ -1,0 +1,19 @@
+name: Integridad del plan (Fase 6)
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validar esquema, dependencias y evidencia documental
+        run: python scripts/validate_plan.py
+      - name: Verificar que el validador detecta errores introducidos
+        run: python -m unittest discover -s tests/planning -v

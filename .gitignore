@@ -1,0 +1,22 @@
+# Secretos, datos crudos y ejecuciones experimentales
+.env
+.env.*
+!.env.example
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+.venv/
+*.py[cod]
+*.log
+*.sqlite*
+.DS_Store
+.vscode/
+.idea/
+# No publicar corpus sin comprobar licencia y privacidad
+/data/raw/
+/datasets/raw/
+/experiments/p1/runs/
+/experiments/p2/runs/
+/evidence/private/
+/secrets/
+*.key

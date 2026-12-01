@@ -1,0 +1,2392 @@
+{
+  "schema_version": "1.1",
+  "phase": "FASE6_AUDITADA_CON_RESERVAS",
+  "total_tasks": 83,
+  "tasks": [
+    {
+      "id": "PRE-01",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Auditar la implementación P0",
+      "how": "Auditar P0 SOLO si sus artefactos se reciben con procedencia verificable y acceso autorizado. El ZIP histórico no se distribuye en el checkout limpio: si falta, registrar NO_DISPONIBLE como evidencia de legado, no inventar tests ni impedir construir el nuevo arnés con fixtures confiables. Nunca considerar P0 resultado P1/C2.",
+      "deliverable": "Inventario de módulos reutilizables y tabla de incompatibilidades.",
+      "acceptance": "Se identifica que P0 es instrumental, no C2 ni P1; si el ZIP no está disponible se documenta NO_DISPONIBLE sin afirmar que se reejecutó ni bloquear paquetes autónomos.",
+      "target_path": "docs/legacy/P0-auditoria.md",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-02",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Validar entorno Windows y Docker",
+      "how": "Recoger versiones de Python, Docker, WSL2, RAM, memoria libre, disco y recursos disponibles. Ejecutar un control seguro con límites de memoria, CPU, timeout, red y lectura restringidos.",
+      "deliverable": "Informe PASS/FAIL con logs y comandos PowerShell.",
+      "acceptance": "El contenedor no puede usar red ni leer secretos y el control termina dentro de los límites.",
+      "target_path": "docs/evidencias/preflight-entorno.md",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-03",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Fijar fuente oficial PrepBench",
+      "how": "La fijación de fuente incluye un inventario preliminar de casos por metadatos y una cola candidata reproducible, sin adjudicar aún elegibilidad funcional ni veredicto MR. No requiere código LLM. Se registran licencias por tipo de archivo.",
+      "deliverable": "Manifiesto de benchmark, fuente y políticas de publicación.",
+      "acceptance": "Manifiesto con commit exacto, hashes, listado inicial de casos y política de separación del GT; sin supuestos sobre tareas elegibles.",
+      "target_path": "datasets/manifests/prepbench.json",
+      "human_gate": true,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-04",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Verificar Gemini API y modelo",
+      "how": "Realizar una sola llamada mínima mediante variable de entorno GEMINI_API_KEY: listar o consultar modelo disponible, registrar ID exacto, cuota, parámetros y errores sin guardar secretos. No facturar ni cambiar modelo sin autorización.",
+      "deliverable": "Informe de preflight del proveedor, costo proyectado y versión fijable.",
+      "acceptance": "La API responde o registra bloqueo; no se declara acceso validado sin llamada exitosa.",
+      "target_path": "docs/evidencias/preflight-modelo.md",
+      "human_gate": true,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-05",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Versionar contratos experimentales",
+      "how": "Definir TaskSpec, MRSpec, SUTManifest, GenerationRecord, ExecutionResult, AdjudicationRecord, EffortEvent, ExperimentRun y EvidenceManifest con campos requeridos, versiones y estados permitidos.",
+      "deliverable": "Esquemas JSON/Pydantic, ejemplos sintéticos explícitos y pruebas de validación.",
+      "acceptance": "Los contratos rechazan estados inválidos, hashes ausentes y etiquetas sin evidencia.",
+      "target_path": "src/tesis_exp/contracts/",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-06",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Establecer CI seguro",
+      "how": "Crear calidad con pytest, Ruff y validación de esquemas; permisos mínimos; ninguna llamada externa de pago ni ejecución de SUT LLM en runner de PR.",
+      "deliverable": "Workflow de tests, validaciones documentales y matriz de estados.",
+      "acceptance": "El workflow falla ante ruptura de contratos y no posee secretos ni ejecución de código LLM.",
+      "target_path": ".github/workflows/ci.yml",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-07",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Separar ambientes y datos",
+      "how": "Diseñar espacios separados para generador, sandbox, referencia y adjudicación. No montar GT, sockets Docker, credenciales ni rutas del host dentro del SUT.",
+      "deliverable": "Diagrama de fronteras, política de montaje y prueba de acceso negativo.",
+      "acceptance": "Un SUT de control no consigue leer referencia, red ni credenciales.",
+      "target_path": "docs/evidencias/aislamiento.md",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "PRE-08",
+      "package": "PRE",
+      "gantt": "PRE",
+      "name": "Habilitar cronometraje desde el inicio",
+      "how": "Implementar primero un cronómetro mínimo verificable con eventos persistentes inicio/pausa/reanudación/fin. WP-06-T02 amplía pruebas y ergonomía; no dupliques ni reemplaces el historial de PRE-08. Antes de la primera revisión humana, asegurar captura prospectiva.",
+      "deliverable": "Primer registro de tiempo y prueba de suma neta.",
+      "acceptance": "Primer evento real rastreable; simulaciones de prueba inequívocamente SINTETICAS. Nunca reconstruir retroactivamente tiempos humanos.",
+      "target_path": "src/tesis_exp/effort/timer.py",
+      "human_gate": false,
+      "dependencies": [],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "Referencias maestras y especificación del paquete"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T01",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Definir contrato funcional por tarea",
+      "how": "Tomar candidatos del inventario PRE-03, sin esperar la selección definitiva del piloto. Si una tarea carece de contrato verificable, declarar pendiente o excluible; no completar huecos mirando una salida única.",
+      "deliverable": "Ficha de contrato por tarea y revisión humana.",
+      "acceptance": "Contrato por candidato con interpretación explícita y ambigüedades; revisión humana separada de pruebas del agente.",
+      "target_path": "docs/task-contracts/",
+      "human_gate": true,
+      "dependencies": [
+        "PRE-03",
+        "PRE-05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "PRE-03",
+        "PRE-05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T02",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Implementar TaskSpec validado",
+      "how": "Crear modelo tipado con identificadores, fuente, inputs/outputs, dominios, equivalencia, versión y revisión. Rechazar esquemas incompatibles.",
+      "deliverable": "Modelo Pydantic/JSON Schema y tests.",
+      "acceptance": "Un tipo de entrada faltante o esquema inconsistente falla antes de evaluar SUT.",
+      "target_path": "src/tesis_exp/contracts/task_spec.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-01-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-01-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T03",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Comparadores semánticos configurables",
+      "how": "Implementar comparación exacta u orden-independiente, multiconjunto de filas, nulos, dtypes, floats con tolerancias por tarea y orden obligatorio.",
+      "deliverable": "Comparadores y tests de fronteras.",
+      "acceptance": "No pierde duplicados y diferencia permutaciones permitidas de permutaciones prohibidas.",
+      "target_path": "src/tesis_exp/oracle/comparators.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-01-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-01-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T04",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Referencia funcional independiente",
+      "how": "Construir implementación por derivación de la especificación y contrastar entradas oficiales/variantes; no utilizar la alerta MR para decidir la verdad.",
+      "deliverable": "Referencia validada y comparación contra GT original.",
+      "acceptance": "Las variantes cuentan con resultado defendible y la referencia ha sido revisada por separado.",
+      "target_path": "src/tesis_exp/oracle/reference.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-01-T03",
+        "WP-01-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-01-T03",
+        "WP-01-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T05",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Clasificación estructural versus semántica",
+      "how": "Separar validación de salida tabular (columnas/tipos admisibles) de discrepancia funcional; definir precedencia de estados de error.",
+      "deliverable": "Clasificador de estado e informe de casos.",
+      "acceptance": "Una agregación numéricamente equivocada con esquema válido se etiqueta como discrepancia funcional.",
+      "target_path": "src/tesis_exp/oracle/classification.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-01-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-01-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T06",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Casos frontera del comparador",
+      "how": "Crear pruebas con NaN, NA, NULL, duplicate rows, fechas, índices, columnas extra, strings y exactitud numérica, según contrato.",
+      "deliverable": "Fixtures de tests deterministas.",
+      "acceptance": "Una suite parametrizada cubre casos positivos y negativos con resultado esperado.",
+      "target_path": "tests/unit/test_semantic_comparators.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-01-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-01-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T07",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Procedimiento de discordancia PrepBench",
+      "how": "Si query exige orden y GT difiere, registrar discrepancia documental, comparación por contenido y verificación de la condición textual por separado. No decidir automáticamente.",
+      "deliverable": "Registro de discordancias y política de adjudicación.",
+      "acceptance": "Una discordancia de referencia no se convierte sola en error del SUT.",
+      "target_path": "docs/protocols/referencias-discordantes.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-01-T06"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-01-T06"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-01-T08",
+      "package": "WP-01",
+      "gantt": "OE1.1",
+      "name": "Revisión humana de contratos",
+      "how": "Presentar especificación, ejemplo, GT, casos frontera y discrepancias al único revisor. Guardar decisión, fundamento, fecha y versión.",
+      "deliverable": "Acta por tarea: aprobar, restringir o rechazar.",
+      "acceptance": "El agente no aprueba su propio contrato ni genera una firma humana simulada.",
+      "target_path": "docs/reviews/contratos/",
+      "human_gate": true,
+      "dependencies": [
+        "WP-01-T07",
+        "WP-01-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-01-T07",
+        "WP-01-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T01",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Taxonomía multietiqueta de defectos",
+      "how": "Definir códigos para filtrado, agrupación, agregación, duplicados, join, nulos, conversiones, columnas derivadas y orden; permitir varias categorías por programa.",
+      "deliverable": "Taxonomía versionada y guía de etiquetado.",
+      "acceptance": "Cada etiqueta tiene criterio observable y ejemplo/contraejemplo, sin duplicar unidad primaria.",
+      "target_path": "docs/protocols/taxonomia-defectos.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-01-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-01-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T02",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Clasificador de estado del SUT",
+      "how": "Distinguir error de sintaxis, excepción, timeout, salida inválida, defecto semántico confirmado, conforme_en_dominio e indeterminado.",
+      "deliverable": "Implementación de estados y pruebas.",
+      "acceptance": "Error de ejecución nunca se contabiliza como defecto silencioso.",
+      "target_path": "src/tesis_exp/adjudication/statuses.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-02-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-02-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T03",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Banco C0 de referencias conformes",
+      "how": "Construir referencias con controles de nulos, duplicados, cardinalidad, orden y casos frontera; usar una implementación independiente y revisión funcional.",
+      "deliverable": "Banco C0 con tests e información de dominio.",
+      "acceptance": "Las salidas correctas en dominio admitido son reproducibles; no se afirma corrección universal.",
+      "target_path": "src/tesis_exp/controls/c0/",
+      "human_gate": true,
+      "dependencies": [
+        "WP-02-T02",
+        "WP-01-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-02-T02",
+        "WP-01-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T04",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Mutantes C1 no equivalentes",
+      "how": "Introducir mutaciones en clave, filtro, suma, multiplicidad, merge, tipos u orden. Exigir testigo independiente y salida técnicamente admisible.",
+      "deliverable": "Registro de mutantes, código dif y testigos.",
+      "acceptance": "Mutantes equivalentes o fallidos en ejecución no se tratan como positivos silenciosos.",
+      "target_path": "src/tesis_exp/controls/c1/",
+      "human_gate": false,
+      "dependencies": [
+        "WP-02-T03"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-02-T03"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T05",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Cliente generador C2",
+      "how": "Implementar cliente de generación desacoplado de C1: el cliente puede desarrollarse con respuestas de prueba de proveedor y fixtures, sin generar C2 reales ni esperar mutantes. La generación real se realiza solo en WP-07-T03 después de la lista piloto.",
+      "deliverable": "Cliente Gemini y GenerationRecord.",
+      "acceptance": "Cliente con mocks unitarios; no se contabilizan respuestas falsas de fixtures como C2.",
+      "target_path": "src/tesis_exp/generation/gemini_client.py",
+      "human_gate": false,
+      "dependencies": [
+        "PRE-04",
+        "PRE-05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "PRE-04",
+        "PRE-05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T06",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Adaptación y congelamiento de SUT",
+      "how": "Construir registro y adaptación sobre fixtures controladas; no requiere SUT C2 real hasta WP-07-T04. Si adapto E/S de un C2, debo comparar ejecución original y adaptada en entrada original bajo condiciones equivalentes; cuando no sea verificable, excluir e informar.",
+      "deliverable": "SUTManifest y test de equivalencia de adaptador.",
+      "acceptance": "No modificar el algoritmo del código; adaptación rechazada ante diferencias no justificadas.",
+      "target_path": "src/tesis_exp/sut/registry.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-02-T05",
+        "WP-05-T03",
+        "PRE-07"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-02-T05",
+        "WP-05-T03",
+        "PRE-07"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T07",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Adjudicación ciega e independiente",
+      "how": "Implementar el formulario y trazabilidad de adjudicación antes de C2 real. La adjudicación real solo se efectuará con artefactos del SUT congelado y de referencia, sin conocer brazo. Evitar que el resultado de la prueba determine por sí solo la verdad.",
+      "deliverable": "AdjudicationRecord, testigo y justificación.",
+      "acceptance": "Herramienta lista con ejemplos sintéticos y revisiones verdaderas vinculadas posteriormente a WP-07-T05.",
+      "target_path": "src/tesis_exp/adjudication/review.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-02-T02",
+        "WP-01-T04",
+        "WP-02-T03"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-02-T02",
+        "WP-01-T04",
+        "WP-02-T03"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-02-T08",
+      "package": "WP-02",
+      "gantt": "OE1.2",
+      "name": "Reporte de caracterización",
+      "how": "Separar C0, C1, C2 y casos indeterminados; contar por programa y tarea, además de categorías multietiqueta.",
+      "deliverable": "Informe OE1 con denominadores.",
+      "acceptance": "No fusiona mutantes y LLM ni cuenta múltiples llamadas como múltiples SUT.",
+      "target_path": "src/tesis_exp/reporting/oe1.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-02-T07"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-02-T07"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T01",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Contrato MRSpec",
+      "how": "Definir id, versión, dominio, P, T, R, política de comparador, costo previsto y contraejemplos. Separar definición de instancia tarea–MR.",
+      "deliverable": "Modelo y JSON Schema para MRSpec.",
+      "acceptance": "Toda MR sin P/T/R y dominios es inválida.",
+      "target_path": "src/tesis_exp/contracts/mr_spec.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-01-T02",
+        "PRE-05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-01-T02",
+        "PRE-05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T02",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-01: permutación",
+      "how": "Formular permutación determinista de filas y R de equivalencia bajo orden permitido; excluir first/last, ventanas y empates con orden relevante.",
+      "deliverable": "Ficha MR-01 y entradas válidas/invalidas.",
+      "acceptance": "Con orden dependiente la precondición falla; no se supone universalidad.",
+      "target_path": "docs/relaciones/MR-01.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T03",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-02: partición aditiva",
+      "how": "Partir registros de forma exhaustiva y disjunta; ejecutar conjunto y particiones; recombinar por clave sumas/conteos, prohibir promedios sin pesos y dedup transversal.",
+      "deliverable": "Ficha MR-02 y contabilidad de 3+ invocaciones según diseño.",
+      "acceptance": "La MR no se empaqueta erróneamente como par obligatorio de costo dos.",
+      "target_path": "docs/relaciones/MR-02.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T04",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-03: filas fuera de filtro",
+      "how": "Agregar filas que incumplen un predicado fijo y verificar invarianza solamente si ningún procesamiento previo/global depende de ellas.",
+      "deliverable": "Ficha MR-03 y contraejemplo con global.",
+      "acceptance": "El caso contraejemplo devuelve NO_APLICABLE, no falso defecto.",
+      "target_path": "docs/relaciones/MR-03.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T05",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-04: escalado lineal",
+      "how": "Multiplicar columna numérica por constante y definir transformación esperada de agregados lineales; revisar overflow, redondeos, thresholds y tipos.",
+      "deliverable": "Ficha MR-04 con tolerancia fijada.",
+      "acceptance": "No escala conteos ni se aplica si existen recortes/condiciones incompatibles.",
+      "target_path": "docs/relaciones/MR-04.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T06",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-05: renombrado biyectivo",
+      "how": "Mapear categorías uno a uno, preservar cardinalidades y totales, excluyendo etiquetas usadas como literales o referencias externas.",
+      "deliverable": "Ficha MR-05 y datos de prueba.",
+      "acceptance": "El rename revierte sin colisiones y es inaplicable con semántica categórica fija.",
+      "target_path": "docs/relaciones/MR-05.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T07",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-06: multiplicidad",
+      "how": "Duplicar fila válida con clave/grupo explícito; definir incremento esperado en conteo y sumas, considerando identidades y dedup exigida.",
+      "deliverable": "Ficha MR-06 y testigo independiente.",
+      "acceptance": "La MR no se aplica cuando el contrato exige deduplicación.",
+      "target_path": "docs/relaciones/MR-06.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T08",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Ficha MR-07: columna irrelevante",
+      "how": "Agregar columna opcional sin colisiones de nombres y comprobar invariancia cuando la proyección es explícita.",
+      "deliverable": "Ficha MR-07 y casos negativos.",
+      "acceptance": "Se declara no aplicable con selección implícita de columnas o esquema cerrado.",
+      "target_path": "docs/relaciones/MR-07.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-03-T09",
+      "package": "WP-03",
+      "gantt": "OE2.1",
+      "name": "Registro de estado por tarea–MR",
+      "how": "Crear matriz candidato/validado/restringido/inaplicable/rechazado con versiones de contrato y revisores.",
+      "deliverable": "Catálogo tarea–MR.",
+      "acceptance": "El cambio de contrato invalida aceptación previa hasta revalidar.",
+      "target_path": "src/tesis_exp/metamorphic/registry.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T01",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Evaluador de precondiciones",
+      "how": "Ejecutar P para fuente y seguimiento sin invocar SUT si P falla; devolver motivo estructurado.",
+      "deliverable": "Validador de aplicabilidad y tests.",
+      "acceptance": "P falsa produce NO_APLICABLE y no altera métricas de defectos.",
+      "target_path": "src/tesis_exp/metamorphic/preconditions.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-03-T01",
+        "WP-05-T04",
+        "WP-01-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-03-T01",
+        "WP-05-T04",
+        "WP-01-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T02",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Generador de variantes controladas",
+      "how": "Aplicar T con semilla fijada, sin mutar fuente original; guardar hashes y metadatos de las variantes.",
+      "deliverable": "Generador y pruebas de determinismo.",
+      "acceptance": "Misma semilla y entrada producen mismos bytes normalizados y hashes.",
+      "target_path": "src/tesis_exp/metamorphic/followups.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T01",
+        "WP-03-T02",
+        "WP-03-T03",
+        "WP-03-T04",
+        "WP-03-T05",
+        "WP-03-T06",
+        "WP-03-T07",
+        "WP-03-T08"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T01",
+        "WP-03-T02",
+        "WP-03-T03",
+        "WP-03-T04",
+        "WP-03-T05",
+        "WP-03-T06",
+        "WP-03-T07",
+        "WP-03-T08"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T03",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Verificar integridad semántica de variantes",
+      "how": "Aplicar contrato a variantes, revisar esquema, tipos y propiedad de dominio antes de SUT.",
+      "deliverable": "Validador de entrada derivada.",
+      "acceptance": "No se ejecuta una variante inválida ni se cuenta como MR violada.",
+      "target_path": "src/tesis_exp/metamorphic/input_validation.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T04",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Validar sobre C0 independiente",
+      "how": "Ejecutar cada MR candidata seleccionada en C0 con entradas fuente/derivadas sobre el ejecutor de WP-05-T04, conservar testigos y resultados. No se puede validar sin el generador de variantes WP-04-T02 y sus precondiciones.",
+      "deliverable": "Matriz validación MR sobre C0.",
+      "acceptance": "Cada pareja tarea–MR aceptada tiene al menos un caso válido, fronteras, controles negativos y testigo C0 revisable.",
+      "target_path": "tests/metamorphic/test_c0_validation.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-04-T02",
+        "WP-04-T03",
+        "WP-01-T04",
+        "WP-02-T03",
+        "WP-03-T09"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-04-T02",
+        "WP-04-T03",
+        "WP-01-T04",
+        "WP-02-T03",
+        "WP-03-T09"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T05",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Pruebas negativas de aplicabilidad",
+      "how": "Preparar contraejemplos: agregados no aditivos, first/last, cat literals, joins con nulos, dedup.",
+      "deliverable": "Colección negativa de P.",
+      "acceptance": "Contraejemplos no activan MRs incorrectas ni elevan FPR.",
+      "target_path": "tests/metamorphic/test_not_applicable.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T06",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Sensibilidad instrumental C1",
+      "how": "Ensayar C1 solo después de validar MRs contra C0 y construir el motor; registrar testigos independientes, sin tomar C1 como defectos LLM.",
+      "deliverable": "Informe de sensibilidad sobre C1 separado de C2.",
+      "acceptance": "Sensibilidad instrumental calculada exclusivamente con mutantes no equivalentes y defectos silenciosos demostrados.",
+      "target_path": "src/tesis_exp/reporting/c1_sensitivity.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T04",
+        "WP-02-T04",
+        "WP-05-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T04",
+        "WP-02-T04",
+        "WP-05-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T07",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Separación de particiones experimentales",
+      "how": "Asignar origen y destino por entrada: desarrollo MR, validación, P1, P2; preservar disyunción y hashes.",
+      "deliverable": "Manifiesto de particiones y auditoría.",
+      "acceptance": "Ninguna entrada confirmatoria fue usada para ajustar P/T/R.",
+      "target_path": "src/tesis_exp/experiment/partitioning.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T02",
+        "PRE-03"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T02",
+        "PRE-03"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T08",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Matriz tarea–MR–condición",
+      "how": "Exportar por caso, MR, estado, precondición, versión, decisión y justificación.",
+      "deliverable": "Matriz de cobertura y NA.",
+      "acceptance": "Se reportan MR no aplicables y tareas sin MR válida con denominador.",
+      "target_path": "src/tesis_exp/reporting/mr_coverage.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-04-T04",
+        "WP-04-T05",
+        "WP-04-T07"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-04-T04",
+        "WP-04-T05",
+        "WP-04-T07"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-04-T09",
+      "package": "WP-04",
+      "gantt": "OE2.2",
+      "name": "Revisión metodológica de MRs",
+      "how": "Presentar evidencia C0/contraejemplos y aprobar por combinación tarea–MR–dominio o rechazarla.",
+      "deliverable": "Actas de revisión humana versionadas.",
+      "acceptance": "Codex no autoaprueba validez y los resultados de C2 no fuerzan una aceptación.",
+      "target_path": "docs/reviews/mr/",
+      "human_gate": true,
+      "dependencies": [
+        "WP-04-T08",
+        "WP-04-T04",
+        "WP-04-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-04-T08",
+        "WP-04-T04",
+        "WP-04-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T01",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Diseñar CLI experimental",
+      "how": "Implementar comandos aislados para censo, contratos, generación, SUT, MR, ensayo, evidencia e informes con --dry-run.",
+      "deliverable": "CLI tipada, ayuda y tests de argumentos.",
+      "acceptance": "No ejecuta API ni Docker por accidente al consultar ayuda o dry-run.",
+      "target_path": "src/tesis_exp/cli.py",
+      "human_gate": false,
+      "dependencies": [
+        "PRE-02",
+        "PRE-05",
+        "PRE-07"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "PRE-02",
+        "PRE-05",
+        "PRE-07"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T02",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Registro de tareas y SUT",
+      "how": "Cargar TaskSpec/SUTManifest con comprobación de hashes y versiones; prohibir referencia cruzada inválida.",
+      "deliverable": "Registry y tests.",
+      "acceptance": "Manifiesto alterado se rechaza antes de toda ejecución.",
+      "target_path": "src/tesis_exp/registry/",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T03",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Adaptador por workspace de archivos",
+      "how": "Implementar directorio temporal con archivos y nombres esperados; cambios mínimos auditables para programas que reciben rutas.",
+      "deliverable": "Adaptador y test de igualdad original/adaptado.",
+      "acceptance": "La adaptación no cambia algoritmo de negocio; si no es demostrable, excluir.",
+      "target_path": "src/tesis_exp/sut/adapter.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-05-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-05-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T04",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Sandbox Docker restrictivo",
+      "how": "Crear proceso/container limpio, sin red, read-only root, sin privilegios, memory/cpu/pids caps, salida temporal y sin acceso host/GT.",
+      "deliverable": "Ejecutor y pruebas de escape/acceso negativo.",
+      "acceptance": "Un SUT malicioso de prueba no ve red, secrets, GT ni socket Docker.",
+      "target_path": "src/tesis_exp/execution/docker_runner.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01",
+        "PRE-07",
+        "PRE-02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01",
+        "PRE-07",
+        "PRE-02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T05",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Motor desacoplado P/T/R",
+      "how": "Orquestar consulta del registro MR, precondiciones, T, invocaciones en sandbox y R, devolviendo estados y evidencia.",
+      "deliverable": "Motor reusable y test con al menos dos tareas compatibles.",
+      "acceptance": "Agregar tarea o MR no requiere reescribir el motor base.",
+      "target_path": "src/tesis_exp/metamorphic/engine.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01",
+        "WP-03-T09",
+        "WP-05-T04",
+        "WP-04-T01",
+        "WP-04-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01",
+        "WP-03-T09",
+        "WP-05-T04",
+        "WP-04-T01",
+        "WP-04-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T06",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Contador real de presupuesto",
+      "how": "Contabilizar todas las invocaciones al SUT, incluidas fallidas, y costo de MR-02 de tres ejecuciones; prohibir exceder E.",
+      "deliverable": "Planificador de costos y pruebas con 1/2/3 llamadas.",
+      "acceptance": "Ningún brazo sobrepasa E y el costo teórico se confirma contra logs reales.",
+      "target_path": "src/tesis_exp/experiment/budget.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01",
+        "WP-05-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01",
+        "WP-05-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T07",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Registro append-only de eventos",
+      "how": "Crear run_id y event_id, hashes, tiempos UTC, origen, env lock y estados; no sobrescribir resultados ni alterar eventos.",
+      "deliverable": "Logger JSONL y manifiesto.",
+      "acceptance": "Una segunda corrida crea identidad nueva y conserva evidencia anterior intacta.",
+      "target_path": "src/tesis_exp/execution/events.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T08",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Estados técnicos y recuperación",
+      "how": "Clasificar timeout, schema error, Docker error, seed failure, NA, cancelled y exhausted_budget con política explícita.",
+      "deliverable": "Catálogo y pruebas de error inyectado.",
+      "acceptance": "Los errores técnicos no se contabilizan como defectos semánticos.",
+      "target_path": "src/tesis_exp/execution/status.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T09",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Integración controlada C0/C1",
+      "how": "Probar trayectoria completa con controles conocidos y datos reproducibles, sin afirmar inferencia sobre LLM.",
+      "deliverable": "Suite de integración reproducible.",
+      "acceptance": "Dos ejecuciones deterministas producen mismos veredictos y hashes de salida relevante.",
+      "target_path": "tests/integration/test_pipeline_controls.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01",
+        "WP-05-T05",
+        "WP-02-T04",
+        "WP-04-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01",
+        "WP-05-T05",
+        "WP-02-T04",
+        "WP-04-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-05-T10",
+      "package": "WP-05",
+      "gantt": "OE3.1",
+      "name": "Pruebas de aislamiento y seguridad",
+      "how": "Simular SUT leyendo variables env, socket Docker, rutas GT, red, filesystem; verificar bloqueo, límites y limpieza.",
+      "deliverable": "Informe de sandbox; prueba de recursos con Windows+WSL2.",
+      "acceptance": "Todas las rutas de exfiltración cubiertas quedan bloqueadas o el experimento no avanza.",
+      "target_path": "tests/security/test_sandbox.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-05-T01",
+        "WP-05-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-05-T01",
+        "WP-05-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T01",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Definir categorías de esfuerzo",
+      "how": "Especificar autoría P/T/R, revisión, implementación, validación, adaptación, mantenimiento y oráculo exacto; separar humano/IA/CPU.",
+      "deliverable": "Catálogo EffortEvent y procedimiento.",
+      "acceptance": "No existen categorías que mezclen asistencia humana y cómputo sin etiqueta.",
+      "target_path": "docs/protocols/esfuerzo-oe3.md",
+      "human_gate": true,
+      "dependencies": [
+        "PRE-08",
+        "WP-03-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "PRE-08",
+        "WP-03-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T02",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Cronómetro auditable",
+      "how": "Registrar start/pause/resume/end por persona, tarea, MR y modalidad, con tiempo monotónico y eventos UTC.",
+      "deliverable": "Servicio de cronometraje y pruebas.",
+      "acceptance": "No suma pausas ni confunde reinicio de sesión con continuación.",
+      "target_path": "src/tesis_exp/effort/timer.py",
+      "human_gate": false,
+      "dependencies": [
+        "PRE-08",
+        "WP-06-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "PRE-08",
+        "WP-06-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T03",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Persistencia y calidad de eventos",
+      "how": "Registrar eventos append-only, duración neta, cambios y sesiones incompletas, con validación contra duplicaciones.",
+      "deliverable": "EffortEvent JSONL y validador.",
+      "acceptance": "Sin eventos de inicio/fin no se crea automáticamente un tiempo humano válido.",
+      "target_path": "src/tesis_exp/effort/records.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-06-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-06-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T04",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Separación de fuentes de esfuerzo",
+      "how": "Etiquetar código generado por agente, intervención humana, CPU y API. Registrar asistencia de IA para cada sesión humana.",
+      "deliverable": "Esquema por fuente y tests.",
+      "acceptance": "No se atribuye a persona el tiempo de Codex ni a IA el tiempo de revisión humana.",
+      "target_path": "src/tesis_exp/effort/source.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-06-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-06-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T05",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Sesiones reales de revisión",
+      "how": "Guiar al investigador por tareas semánticas acotadas: revisar P/T/R, frontera y veredicto; registrar aceptación/corrección.",
+      "deliverable": "Actas y tiempos humanos reales.",
+      "acceptance": "Cada revisión aceptada tiene evidencia de participante y criterio aplicado.",
+      "target_path": "docs/reviews/esfuerzo/",
+      "human_gate": true,
+      "dependencies": [
+        "WP-06-T01",
+        "WP-06-T02",
+        "WP-06-T03"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-06-T01",
+        "WP-06-T02",
+        "WP-06-T03"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T06",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Clasificar reutilización de MR",
+      "how": "Registrar por nueva tarea: sin cambios, con adaptación, no aplicable, rechazado; incluir tiempo si hubo intervención.",
+      "deliverable": "Matriz de reuso y test de estados.",
+      "acceptance": "No llama reutilización sin cambios a una modificación del algoritmo de relación.",
+      "target_path": "src/tesis_exp/effort/reuse.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-06-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-06-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T07",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Registrar mantenimiento observado",
+      "how": "Detectar actualización de versión MR por corrección, cambio de contrato o ampliación de dominio; medir tiempo real y causa.",
+      "deliverable": "Historial MR y esfuerzo asociado.",
+      "acceptance": "Sin actualización real, mantenimiento queda NO_OBSERVADO y no se inventan minutos.",
+      "target_path": "docs/metrics/mantenimiento.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-06-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-06-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T08",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Tiempo de oráculos exactos",
+      "how": "Registrar creación/revisión de salidas esperadas para entradas adicionales con lote k; distinguir referencia automática de trabajo manual.",
+      "deliverable": "Sesiones oráculo y calidad de resultados.",
+      "acceptance": "Tiempo de preparación/revisión y tasa de oráculos aceptados se calculan separados.",
+      "target_path": "src/tesis_exp/effort/exact_oracle.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-06-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-06-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T09",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Métricas de OE3",
+      "how": "Calcular minutos netos, por MR aceptada, por adaptación, esfuerzo marginal por variante, n variantes verificadas sin GT exacta.",
+      "deliverable": "Tablas descriptivas y metadatos.",
+      "acceptance": "Todas las métricas remiten a sesiones reales y a denominadores no nulos.",
+      "target_path": "src/tesis_exp/effort/analysis.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-06-T01",
+        "WP-06-T03",
+        "WP-06-T04",
+        "WP-06-T06"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-06-T01",
+        "WP-06-T03",
+        "WP-06-T04",
+        "WP-06-T06"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-06-T10",
+      "package": "WP-06",
+      "gantt": "OE3.2",
+      "name": "Informe de esfuerzo y límites",
+      "how": "Presentar por tarea-MR, modalidad, participante, aprendizaje, mantenimiento observado/no observado y no causalidad.",
+      "deliverable": "Informe OE3 con evidencia.",
+      "acceptance": "No afirma ahorro neto sin comparar costos completos ni generaliza un único revisor.",
+      "target_path": "src/tesis_exp/reporting/oe3.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-06-T09",
+        "WP-06-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-06-T09",
+        "WP-06-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T01",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Censo y selección piloto",
+      "how": "PRE-03 ya enumera todos los casos por metadatos. Tras contratos humanos y validación de MR en C0, efectuar censo funcional de candidatos y selección piloto final a partir de la cola PREDEFINIDA; registrar rechazos y razones antes de solicitar C2. Seleccionar sin ver ningún veredicto de SUT generado. Reportar elegibilidad técnica y cobertura MR por separado.",
+      "deliverable": "Matriz de elegibilidad y selección con semilla.",
+      "acceptance": "Censo inicial PRE-03 y censo funcional auditado; cuatro identificadores objetivo o exclusiones motivadas, cola y semilla congeladas antes de C2.",
+      "target_path": "src/tesis_exp/benchmark/census.py",
+      "human_gate": true,
+      "dependencies": [
+        "PRE-03",
+        "WP-01-T08",
+        "WP-03-T09",
+        "WP-04-T09"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "PRE-03",
+        "WP-01-T08",
+        "WP-03-T09",
+        "WP-04-T09"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T02",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Preflight completo de P1",
+      "how": "Este es el PRE-FLIGHT FINAL DE CORRIDA, posterior a generación, congelamiento, adjudicación y planificación. Verificar V0/V1/V2/V4 con evidencias ya existentes. No poner WP-07-T02 como dependencia de WP-07-T03/T04/T05/T06. Un preflight de API/entorno anterior pertenece a PRE.",
+      "deliverable": "Reporte único de preflight con hashes.",
+      "acceptance": "Las puertas V0, V1, V2, V4 tienen evidencias válidas por tarea/SUT/plan antes de habilitar la primera invocación comparativa.",
+      "target_path": "src/tesis_exp/experiment/preflight.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T01",
+        "WP-07-T03",
+        "WP-07-T04",
+        "WP-07-T05",
+        "WP-07-T06",
+        "WP-05-T10",
+        "WP-04-T09",
+        "WP-06-T05",
+        "PRE-04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T01",
+        "WP-07-T03",
+        "WP-07-T04",
+        "WP-07-T05",
+        "WP-07-T06",
+        "WP-05-T10",
+        "WP-04-T09",
+        "WP-06-T05",
+        "PRE-04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T03",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Generar corpus C2 previsto",
+      "how": "Generar corpus solo después del censo WP-07-T01. Registrar TODOS los intentos planificados, incluso fallidos y conformes. Preflight específico del API ya realizado en PRE-04. No seleccionar casos por detección de B.",
+      "deliverable": "Conjunto de GenerationRecord y SUT bruto.",
+      "acceptance": "Modelo, prompt, respuestas y provenance por cada intento; sin regeneración adaptativa ni GT expuesto al generador.",
+      "target_path": "src/tesis_exp/generation/batch.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T01",
+        "WP-02-T05",
+        "PRE-04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T01",
+        "WP-02-T05",
+        "PRE-04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T04",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Congelar SUT P1",
+      "how": "Congelar SUT reales tras generación; aplicar el adaptador implementado en WP-02-T06 y documentar equivalencia de entrada original. NUNCA esperar el preflight final de corrida para congelar: lo precede.",
+      "deliverable": "SUTManifest congelado y diff.",
+      "acceptance": "Cada SUT de P1 tiene código original, hash, adaptación documentada, entorno y fecha de congelamiento anteriores al plan A/B/AB.",
+      "target_path": "src/tesis_exp/sut/freeze.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T03",
+        "WP-02-T06",
+        "WP-05-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T03",
+        "WP-02-T06",
+        "WP-05-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T05",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Adjudicar verdad independiente",
+      "how": "Adjudicar con testigos y referencia independientes en SUT ya congelados, sin usar veredictos de A/B/AB. Etiquetas inciertas permanecen INDETERMINADO. Registrar una única revisión humana real si solo hay una persona.",
+      "deliverable": "AdjudicationRecord y testigos.",
+      "acceptance": "No aparece DEFECTO_CONFIRMADO sin testigo que demuestre ejecución admisible y desviación semántica.",
+      "target_path": "src/tesis_exp/adjudication/batch.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T04",
+        "WP-02-T07",
+        "WP-01-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T04",
+        "WP-02-T07",
+        "WP-01-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T06",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Planificar brazos pareados",
+      "how": "Construir el plan comparativo DESPUÉS de congelar SUT, confirmar referencia y MRs; ANTES de ejecutar WP-07-T02. Calcular E con costos reales por secuencia MR, no asumir dos llamadas; usar selección y reservas predefinidas sin veredicto de SUT.",
+      "deliverable": "Plan de pruebas frozen A/B/AB.",
+      "acceptance": "Cada brazo tiene plan de llamadas, selección y hash; si no cabe igual E, INCOMPARABLE sin relleno artificial.",
+      "target_path": "src/tesis_exp/experiment/planner.py",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T01",
+        "WP-07-T04",
+        "WP-07-T05",
+        "WP-04-T09",
+        "WP-05-T06"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T01",
+        "WP-07-T04",
+        "WP-07-T05",
+        "WP-04-T09",
+        "WP-05-T06"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T07",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Ejecutar ronda inicial de dos tareas",
+      "how": "Probar secuencialmente los tres brazos con budget tracker y logs; revisar fallos de infra y reproducibilidad, sin tuning a resultados.",
+      "deliverable": "Resultados de ronda 1 y diagnóstico técnico.",
+      "acceptance": "Todas las llamadas quedan contadas; sin pérdidas de eventos ni fugas de credenciales.",
+      "target_path": "src/tesis_exp/experiment/runner.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T02",
+        "WP-07-T06",
+        "WP-07-T05"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T02",
+        "WP-07-T06",
+        "WP-07-T05"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T08",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Completar segunda ronda condicionada",
+      "how": "Registrar decisión PREDEFINIDA de ampliación a segunda ronda. Si no supera los umbrales de factibilidad, registrar NO_REALIZADA_JUSTIFICADA con causa y cobertura en lugar de simular más tareas; si sí, ejecutar solo tareas predeterminadas antes de observar resultados.",
+      "deliverable": "Resultados ronda 2 o informe de bloqueo.",
+      "acceptance": "La decisión de ampliar o no consta con criterio, fecha y evidencias; una ronda no efectuada no cuenta como ejecución.",
+      "target_path": "experiments/p1/",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T07"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T07"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T09",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Calcular métricas con denominadores",
+      "how": "Calcular con TODAS las corridas realmente realizadas de P1, incluida la decisión de segunda ronda. Si la segunda ronda no se ejecutó, reportar su ausencia y el denominador efectivamente observado.",
+      "deliverable": "Matriz comparativa y diccionario de denominadores.",
+      "acceptance": "Denominadores rastreables y métricas NA en ausencia de casos positivos/negativos o comparaciones válidas.",
+      "target_path": "src/tesis_exp/analysis/metrics.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T07",
+        "WP-07-T08"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T07",
+        "WP-07-T08"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T10",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Diferencias pareadas correctamente",
+      "how": "Un registro por tarea–SUT, D_A D_B D_AB, agrupamiento por tarea; no tratar ejecuciones o MR como unidades independientes.",
+      "deliverable": "Comparación exploratoria pareada.",
+      "acceptance": "La salida indica pequeña n, no produce hipótesis confirmatoria con 4 tareas.",
+      "target_path": "src/tesis_exp/analysis/paired.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T09"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T09"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T11",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Informes descriptivos auditables",
+      "how": "Generar tablas y gráficas de datos crudos, testigos C2, intervalos solo cuando apropiados, límites y trazabilidad de cada cifra.",
+      "deliverable": "Informe P1 y figuras con manifiestos.",
+      "acceptance": "No declara superioridad ni resultados C2 inexistentes.",
+      "target_path": "src/tesis_exp/reporting/pilot.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T10"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T10"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-07-T12",
+      "package": "WP-07",
+      "gantt": "OG",
+      "name": "Plan de congelamiento P2",
+      "how": "Diseñar la propuesta P2 únicamente DESPUÉS de obtener el reporte P1 y la medición humana real. Congelar reglas confirmatorias antes de observar datos confirmatorios; P1 nunca se convierte retroactivamente en P2.",
+      "deliverable": "Borrador de preregistro confirmatorio.",
+      "acceptance": "Documento P2 con decisiones justificadas por P1 y pendientes cuantificados; ninguna muestra confirmatoria fingida.",
+      "target_path": "docs/protocols/p2-preregistro.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-07-T11",
+        "WP-06-T10"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-07-T11",
+        "WP-06-T10"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T01",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Reproducción desde entorno limpio",
+      "how": "Instalar dependencias fijadas, reconstruir configuraciones no secretas, verificar pruebas y repetir corridas seleccionadas respetando hashes.",
+      "deliverable": "Informe de reproducción y diferencias.",
+      "acceptance": "Los informes reflejan reproducibilidad observada o bloqueo honesto.",
+      "target_path": "docs/evidencias/reproduccion.md",
+      "human_gate": false,
+      "dependencies": [
+        "WP-07-T11",
+        "WP-06-T10"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-07-T11",
+        "WP-06-T10"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T02",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Auditoría de integridad de evidencia",
+      "how": "Recalcular SHA-256, comprobar registros requeridos, sumar llamadas reales y cotejar datos brutos/tabla/informe.",
+      "deliverable": "Manifiesto auditado y controles PASS/FAIL.",
+      "acceptance": "Ninguna cifra reportada carece de origen o cálculo rastreable.",
+      "target_path": "src/tesis_exp/reporting/integrity.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-08-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-08-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T03",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Matriz cumplimiento Gantt",
+      "how": "Conectar WP/T, PR/commit, pruebas, evidencia y estado: completo/parcial/bloqueado.",
+      "deliverable": "Matriz de trazabilidad final.",
+      "acceptance": "No marca actividad completa si falta aprobación metodológica aplicable.",
+      "target_path": "docs/reports/gantt-cumplimiento.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-08-T02",
+        "WP-08-T01"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-08-T02",
+        "WP-08-T01"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T04",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Informe integrado por objetivo",
+      "how": "Organizar resultados OE1/OE2/OE3/OG, métricas con n, limitaciones y distinción P0/P1/P2.",
+      "deliverable": "Informe científico de resultados.",
+      "acceptance": "C1 nunca aparece como hallazgo espontáneo de LLM.",
+      "target_path": "docs/reports/informe-final.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-08-T02",
+        "WP-07-T11"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-08-T02",
+        "WP-07-T11"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T05",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Figuras y tablas de tesis",
+      "how": "Construir visualizaciones estáticas con origen, ejes, denominador y advertencia de n pequeño; regenerables desde registros.",
+      "deliverable": "Figuras y tablas reproducibles.",
+      "acceptance": "Ninguna gráfica contiene valores ficticios mezclados con evidencia.",
+      "target_path": "src/tesis_exp/reporting/figures.py",
+      "human_gate": false,
+      "dependencies": [
+        "WP-08-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-08-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T06",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Coherencia capítulos–resultados",
+      "how": "Comparar conclusiones con objetivos vigentes y separar hechos del estudio de promesas metodológicas; proponer cambios, no editar LaTeX sin instrucción.",
+      "deliverable": "Matriz de cambios académicos propuestos.",
+      "acceptance": "No reescribe objetivos ni atribuye validez causal no observada.",
+      "target_path": "docs/reports/coherencia-tesis.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-08-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-08-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T07",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Auditar afirmación de cuatro tareas",
+      "how": "Identificar evidencia del piloto de cuatro tareas mencionado en Capítulo 1; si no existe, registrar corrección propuesta y ubicación exacta.",
+      "deliverable": "Dictamen documental trazable.",
+      "acceptance": "No se afirma un piloto previo sin cuatro identificadores y corridas independientes.",
+      "target_path": "docs/evidencias/piloto-cuatro-tareas.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-08-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-08-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T08",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Guion para sustentación de métricas",
+      "how": "Preparar demostración centrada en tablas A/B/AB, casos testigo, aplicabilidad, costo y límites; incluir rutas de archivos.",
+      "deliverable": "Guion breve y puntos de demostración.",
+      "acceptance": "Cada afirmación del guion puede rastrearse a un resultado o procedimiento.",
+      "target_path": "docs/reports/guion-sustentacion.md",
+      "human_gate": true,
+      "dependencies": [
+        "WP-08-T02",
+        "WP-08-T04"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "PENDIENTE",
+      "inputs_required": [
+        "WP-08-T02",
+        "WP-08-T04"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": true,
+      "task_spec_version": "fase6.1"
+    },
+    {
+      "id": "WP-08-T09",
+      "package": "WP-08",
+      "gantt": "CIERRE",
+      "name": "Matriz maestra de trazabilidad",
+      "how": "Relacionar código Gantt → tarea → archivos → pruebas → evidencia → revisión → estado final, con enlaces estables.",
+      "deliverable": "Trazabilidad consolidada y checklist de Fase 6.",
+      "acceptance": "No existen tareas huérfanas ni referencias a resultados inexistentes.",
+      "target_path": "docs/reports/trazabilidad-final.md",
+      "human_gate": false,
+      "dependencies": [
+        "WP-08-T02"
+      ],
+      "status": "PENDIENTE",
+      "technical_review": "NO_REALIZADA",
+      "methodological_review": "NO_APLICA",
+      "inputs_required": [
+        "WP-08-T02"
+      ],
+      "acceptance_evidence": [
+        "comando_y_resultado_real",
+        "artefacto_versionado",
+        "prueba_positiva_y_negativa"
+      ],
+      "blocked_without_human_approval": false,
+      "task_spec_version": "fase6.1"
+    }
+  ]
+}
