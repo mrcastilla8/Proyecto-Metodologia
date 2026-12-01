@@ -15,7 +15,8 @@
 - Higiene: `git diff --check` — PASS.
 - Entorno: Windows PowerShell; Python 3.13.7; pandas 2.3.3; Docker Engine 29.9.3 (Linux, 16 CPUs expuestas, 3,907,194,880 bytes de memoria reportada por daemon).
 - P0 histórico ejecutable: no incluido en el paquete; no se reejecutó ni se inventaron resultados.
-- CI del PR: primer intento falló porque el manifiesto incluía `.ruff_cache` y lo ignoraba en un clon limpio. Se corrigió el filtro del validador; pendiente observar nuevo run.
+- Entorno reproducible: CI fijado a Python 3.13 y dependencias enumeradas en `requirements-dev.txt`; Windows local observado en Python 3.13.7 (mismo minor 3.13, parche de runner independiente), pandas 2.3.3 y Docker Engine 29.9.3. pandas/Docker no se instalan en CI de contratos.
+- CI del PR previo falló inicialmente por cachés y normalización del SHA del validador; correcciones incorporadas y nuevo pipeline ampliado pendiente.
 
 ## Comandos de aislamiento ejecutados
 

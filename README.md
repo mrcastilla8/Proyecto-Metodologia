@@ -30,7 +30,7 @@ Repositorio de especificaciones para ejecutar las ocho actividades del Gantt aca
 - `planning/tasks.json`: manifiesto estructurado, dependencias y estados iniciales.
 - `planning/decision-register.json`: decisiones y condiciones que deben satisfacerse.
 - `.github/`: plantillas de PR y comprobación de integridad documental.
-- `src/tesis_exp/`: **solo un directorio previsto**; todavía NO contiene el sistema experimental.
+- `src/tesis_exp/`: contratos preparatorios y cronómetro prospectivo; no incluye el runner experimental ni ejecuta SUT al importarse.
 - `scripts/validate_plan.py`: verifica que documentos y DAG estén íntegros; no ejecuta experimentos.
 
 ## Límites del paquete
@@ -46,6 +46,10 @@ No contiene una API key, código LLM, datasets descargados, resultados experimen
 - Gemini API: https://ai.google.dev/gemini-api/docs/models
 
 **Importante:** el protocolo de 26/11 enfatizaba inicialmente OE3 como costo de oráculos exactos. El objetivo vigente del Capítulo 1 exige el mecanismo reutilizable y el esfuerzo de especificar, revisar y mantener **relaciones**. Se medirán ambas clases de esfuerzo sin mezclarlas.
+
+## Entorno reproducible de desarrollo
+
+La CI usa Python 3.13 y las dependencias de desarrollo fijadas en `requirements-dev.txt`. El entorno Windows observado fue Python 3.13.7, pandas 2.3.3 y Docker Engine 29.9.3. Python 3.13 es la misma versión principal de CI; el parche local puede diferir del runner hospedado. pandas y Docker se usan en tareas de entorno/SUT, pero no son dependencias del CI de contratos. El CI no descarga PrepBench, no usa secretos de API y no ejecuta SUT generados por LLM.
 
 ## Documentación auditada adicional
 

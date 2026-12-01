@@ -1,7 +1,7 @@
 """Modelos estrictos; la validez estructural no sustituye gates humanos."""
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import datetime, timezone
 from enum import StrEnum
 import re
 from typing import Literal
@@ -9,6 +9,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+GIT_COMMIT_RE = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
 
 
 class StrictRecord(BaseModel):
@@ -24,20 +25,41 @@ class ReviewState(StrEnum):
     NO_APLICA = "NO_APLICA"
 
 
+def require_sha256(value: str | None) -> str | None:
+    if value is not None and not SHA256_RE.fullmatch(value):
+        raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
+    return value
+
+
+def require_utc(value: datetime) -> datetime:
+    if value.tzinfo is None or value.utcoffset() is None:
+        raise ValueError("timestamp debe incluir zona horaria UTC")
+    if value.utcoffset() != timezone.utc.utcoffset(value):
+        raise ValueError("timestamp debe estar normalizado a UTC")
+    return value
+
+
 class TaskSpec(StrictRecord):
     task_id: str = Field(min_length=1)
-    benchmark_sha: str
-    query_source_hash: str
+    benchmark_commit: str
+    benchmark_manifest_sha256: str
+    query_source_sha256: str
     inputs: list[str] = Field(min_length=1)
     output_policy: dict[str, object]
     domain: str = Field(min_length=1)
     human_review: ReviewState = ReviewState.PENDIENTE
 
-    @field_validator("benchmark_sha", "query_source_hash")
+    @field_validator("benchmark_commit")
+    @classmethod
+    def valid_git_commit(cls, value: str) -> str:
+        if not GIT_COMMIT_RE.fullmatch(value):
+            raise ValueError("se requiere hash completo de commit Git (40 o 64 caracteres hexadecimales)")
+        return value
+
+    @field_validator("benchmark_manifest_sha256", "query_source_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
-        if not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
+        require_sha256(value)
         return value
 
 
@@ -49,14 +71,18 @@ class MRSpec(StrictRecord):
     relation: str = Field(min_length=1)
     domain: str = Field(min_length=1)
     validation_state: ReviewState = ReviewState.PENDIENTE
-    reference_evidence_sha: str | None = None
+    reference_evidence_sha256: str | None = None
 
-    @field_validator("reference_evidence_sha")
+    @field_validator("reference_evidence_sha256")
     @classmethod
     def valid_optional_sha256(cls, value: str | None) -> str | None:
-        if value is not None and not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
-        return value
+        return require_sha256(value)
+
+    @model_validator(mode="after")
+    def cannot_self_approve(self) -> "MRSpec":
+        if self.validation_state == ReviewState.APROBADO and not self.reference_evidence_sha256:
+            raise ValueError("estado aprobado requiere evidencia; el modelo no registra quién aprueba")
+        return self
 
 
 class SUTManifest(StrictRecord):
@@ -66,21 +92,9 @@ class SUTManifest(StrictRecord):
     frozen_at_utc: datetime
     adapter_sha256: str | None = None
 
-    @field_validator("source_sha256", "adapter_sha256")
-    @classmethod
-    def valid_sha256(cls, value: str | None) -> str | None:
-        if value is not None and not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
-        return value
-
-    @field_validator("frozen_at_utc")
-    @classmethod
-    def require_utc(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None:
-            raise ValueError("timestamp debe incluir zona horaria UTC")
-        if value.utcoffset().total_seconds() != 0:
-            raise ValueError("timestamp debe estar normalizado a UTC")
-        return value
+    _source_hash = field_validator("source_sha256")(classmethod(lambda cls, value: require_sha256(value)))
+    _adapter_hash = field_validator("adapter_sha256")(classmethod(lambda cls, value: require_sha256(value)))
+    _timestamp = field_validator("frozen_at_utc")(classmethod(lambda cls, value: require_utc(value)))
 
 
 class GenerationRecord(StrictRecord):
@@ -98,9 +112,12 @@ class GenerationRecord(StrictRecord):
     @field_validator("prompt_sha256", "response_sha256")
     @classmethod
     def valid_sha256(cls, value: str | None) -> str | None:
-        if value is not None and not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
-        return value
+        return require_sha256(value)
+
+    @field_validator("timestamp_utc")
+    @classmethod
+    def timestamp_is_utc(cls, value: datetime) -> datetime:
+        return require_utc(value)
 
     @model_validator(mode="after")
     def consistent_response(self) -> "GenerationRecord":
@@ -108,6 +125,8 @@ class GenerationRecord(StrictRecord):
             raise ValueError("generación exitosa requiere respuesta y modelo resuelto")
         if self.status == "PLANIFICADO" and self.api_invocation_made:
             raise ValueError("una generación planificada no puede afirmar llamada realizada")
+        if self.status == "ERROR" and not self.api_invocation_made:
+            raise ValueError("error de proveedor requiere invocación efectivamente intentada")
         return self
 
 
@@ -123,9 +142,13 @@ class ExecutionResult(StrictRecord):
     @field_validator("stdout_sha256", "stderr_sha256", "witness_sha256")
     @classmethod
     def valid_sha256(cls, value: str | None) -> str | None:
-        if value is not None and not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
-        return value
+        return require_sha256(value)
+
+    @model_validator(mode="after")
+    def execution_was_attempted(self) -> "ExecutionResult":
+        if not self.invocation_attempted:
+            raise ValueError("ExecutionResult representa una invocación efectivamente intentada")
+        return self
 
 
 class AdjudicationRecord(StrictRecord):
@@ -139,16 +162,19 @@ class AdjudicationRecord(StrictRecord):
     @field_validator("evidence_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
-        if not SHA256_RE.fullmatch(value):
-            raise ValueError("adjudicación requiere hash de evidencia SHA-256")
+        require_sha256(value)
         return value
 
     @field_validator("reviewed_at_utc")
     @classmethod
-    def require_utc(cls, value: datetime) -> datetime:
-        if value.tzinfo is None or value.utcoffset() is None or value.utcoffset().total_seconds() != 0:
-            raise ValueError("timestamp debe incluir zona horaria UTC")
-        return value
+    def timestamp_is_utc(cls, value: datetime) -> datetime:
+        return require_utc(value)
+
+    @model_validator(mode="after")
+    def label_matches_decision(self) -> "AdjudicationRecord":
+        if (self.label == "DEFECTO_CONFIRMADO") != (self.decision == "APROBADO"):
+            raise ValueError("etiqueta de defecto confirmado requiere adjudicación APROBADO; no es aprobación de MR")
+        return self
 
 
 class EffortEvent(StrictRecord):
@@ -163,9 +189,13 @@ class EffortEvent(StrictRecord):
     @field_validator("artifact_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
-        if not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
+        require_sha256(value)
         return value
+
+    @field_validator("timestamp_utc")
+    @classmethod
+    def timestamp_is_utc(cls, value: datetime) -> datetime:
+        return require_utc(value)
 
 
 class ExperimentRun(StrictRecord):
@@ -180,9 +210,22 @@ class ExperimentRun(StrictRecord):
     @field_validator("sut_sha256", "plan_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
-        if not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
+        require_sha256(value)
         return value
+
+    @model_validator(mode="after")
+    def consistent_budget(self) -> "ExperimentRun":
+        if self.attempted_invocations > self.planned_budget:
+            raise ValueError("invocaciones intentadas exceden presupuesto planificado")
+        if self.status == "PLANIFICADO" and self.attempted_invocations != 0:
+            raise ValueError("run planificado no puede tener invocaciones ejecutadas")
+        if self.status in ("COMPLETO", "INCOMPARABLE") and self.attempted_invocations == 0:
+            raise ValueError("run ejecutado requiere al menos una invocación intentada")
+        if self.status == "COMPLETO" and self.attempted_invocations != self.planned_budget:
+            raise ValueError("run completo debe consumir exactamente el presupuesto")
+        if self.status == "INCOMPLETO" and self.attempted_invocations >= self.planned_budget:
+            raise ValueError("run incompleto debe quedar por debajo del presupuesto")
+        return self
 
 
 class EvidenceManifest(StrictRecord):
@@ -200,6 +243,16 @@ class EvidenceManifest(StrictRecord):
     @field_validator("artifact_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
-        if not SHA256_RE.fullmatch(value):
-            raise ValueError("se requiere SHA-256 hexadecimal de 64 caracteres")
+        require_sha256(value)
         return value
+
+    @field_validator("created_at_utc")
+    @classmethod
+    def timestamp_is_utc(cls, value: datetime) -> datetime:
+        return require_utc(value)
+
+    @model_validator(mode="after")
+    def technical_and_methodological_states_are_distinct(self) -> "EvidenceManifest":
+        if self.technical_state == "COMPLETADO" and self.methodological_state == ReviewState.PENDIENTE:
+            raise ValueError("COMPLETADO requiere estado metodológico explícito o NO_APLICA")
+        return self
