@@ -117,15 +117,61 @@ def test_adjudication_requires_evidence_hash_and_reviewer():
     with pytest.raises(ValidationError):
         AdjudicationRecord(
             sut_id="fixture-sut", label="DEFECTO_CONFIRMADO", evidence_sha256="", reviewer_id="researcher",
-            reviewed_at_utc=NOW, decision="APROBADO",
+            reviewed_at_utc=NOW, decision="APROBADO", review_act_sha256=SHA,
         )
 
 
-def test_adjudication_distinguishes_finding_from_mr_approval():
-    with pytest.raises(ValidationError, match="no es aprobación de MR"):
+@pytest.mark.parametrize("label", ["CONFORME", "DEFECTO_CONFIRMADO"])
+def test_approved_adjudication_can_resolve_either_functional_label(label):
+    record = AdjudicationRecord(
+        sut_id="s", label=label, evidence_sha256=SHA, reviewer_id="researcher-7",
+        reviewed_at_utc=NOW, decision="APROBADO", review_act_sha256="c" * 64,
+    )
+    assert record.label == label
+    assert record.decision == "APROBADO"
+
+
+@pytest.mark.parametrize("label", ["CONFORME", "DEFECTO_CONFIRMADO", "INDETERMINADO"])
+@pytest.mark.parametrize("decision", ["RESTRINGIDO", "RECHAZADO"])
+def test_non_approved_review_preserves_functional_uncertainty(label, decision):
+    record = AdjudicationRecord(
+        sut_id="s", label=label, evidence_sha256=SHA, reviewer_id="researcher-7",
+        reviewed_at_utc=NOW, decision=decision, review_act_sha256="c" * 64,
+    )
+    assert record.label == label
+    assert record.decision == decision
+
+
+@pytest.mark.parametrize("decision", ["RESTRINGIDO", "RECHAZADO"])
+def test_indeterminate_label_is_not_coerced_by_review_state(decision):
+    record = AdjudicationRecord(
+        sut_id="s", label="INDETERMINADO", evidence_sha256=SHA, reviewer_id="researcher-7",
+        reviewed_at_utc=NOW, decision=decision, review_act_sha256="c" * 64,
+    )
+    assert record.label == "INDETERMINADO"
+
+
+def test_indeterminate_cannot_be_approved_as_a_resolved_label():
+    with pytest.raises(ValidationError, match="no puede aprobarse como resultado resuelto"):
         AdjudicationRecord(
-            sut_id="s", label="DEFECTO_CONFIRMADO", evidence_sha256=SHA, reviewer_id="human",
-            reviewed_at_utc=NOW, decision="RESTRINGIDO",
+            sut_id="s", label="INDETERMINADO", evidence_sha256=SHA, reviewer_id="researcher-7",
+            reviewed_at_utc=NOW, decision="APROBADO", review_act_sha256="c" * 64,
+        )
+
+
+def test_hash_and_reviewer_identifier_alone_do_not_certify_adjudication():
+    with pytest.raises(ValidationError):
+        AdjudicationRecord(
+            sut_id="s", label="CONFORME", evidence_sha256=SHA, reviewer_id="",
+            reviewed_at_utc=NOW, decision="APROBADO", review_act_sha256="c" * 64,
+        )
+
+
+def test_adjudication_requires_separate_human_review_act_reference():
+    with pytest.raises(ValidationError):
+        AdjudicationRecord(
+            sut_id="s", label="CONFORME", evidence_sha256=SHA, reviewer_id="researcher-7",
+            reviewed_at_utc=NOW, decision="APROBADO",
         )
 
 

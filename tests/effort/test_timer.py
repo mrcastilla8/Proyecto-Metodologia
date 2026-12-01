@@ -82,6 +82,7 @@ def test_timer_rejects_mixed_sessions_participants_and_artifacts(tmp_path):
         ([event("INICIO", 0), event("REANUDACION", 1)], "transición inválida"),
         ([event("PAUSA", 0)], "transición inválida"),
         ([event("INICIO", 0), event("PAUSA", 1), event("FIN", 2)], "transición inválida"),
+        ([event("INICIO", 0), event("FIN", 1), event("REANUDACION", 2), event("FIN", 3)], "terminal después de FIN"),
     ],
 )
 def test_active_seconds_rejects_corrupt_event_histories(events, match):
@@ -98,6 +99,34 @@ def test_effort_event_rejects_naive_or_non_utc_timestamp(timestamp):
 def test_active_seconds_rejects_incomplete_session_without_filling_end_time():
     with pytest.raises(ValueError, match="no se inventa hora de fin"):
         active_seconds([event("INICIO", 0)])
+
+
+def test_timer_rejects_resume_after_terminal_event_when_reading_jsonl(tmp_path):
+    path = tmp_path / "events.jsonl"
+    write_events(path, [event("INICIO", 0), event("FIN", 1), event("REANUDACION", 2), event("FIN", 3)])
+    with pytest.raises(TimerStateError, match="terminal después de FIN"):
+        make_timer(path)._events()
+
+
+def test_timer_rejects_transition_after_finish_from_valid_file(tmp_path):
+    path = tmp_path / "events.jsonl"
+    timer = make_timer(path)
+    timer.start()
+    timer.finish()
+    with pytest.raises(TimerStateError, match="transición inválida"):
+        timer.resume()
+
+
+def test_active_seconds_accepts_valid_pause_and_multiple_resumes():
+    events = [
+        event("INICIO", 0),
+        event("PAUSA", 10),
+        event("REANUDACION", 20),
+        event("PAUSA", 25),
+        event("REANUDACION", 40),
+        event("FIN", 50),
+    ]
+    assert active_seconds(events) == 25
 
 
 def test_agent_and_cpu_effort_remain_attributed_to_their_actual_actor(tmp_path):

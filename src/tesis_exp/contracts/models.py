@@ -158,8 +158,9 @@ class AdjudicationRecord(StrictRecord):
     reviewer_id: str = Field(min_length=1)
     reviewed_at_utc: datetime
     decision: Literal["APROBADO", "RESTRINGIDO", "RECHAZADO"]
+    review_act_sha256: str
 
-    @field_validator("evidence_sha256")
+    @field_validator("evidence_sha256", "review_act_sha256")
     @classmethod
     def valid_sha256(cls, value: str) -> str:
         require_sha256(value)
@@ -172,8 +173,8 @@ class AdjudicationRecord(StrictRecord):
 
     @model_validator(mode="after")
     def label_matches_decision(self) -> "AdjudicationRecord":
-        if (self.label == "DEFECTO_CONFIRMADO") != (self.decision == "APROBADO"):
-            raise ValueError("etiqueta de defecto confirmado requiere adjudicación APROBADO; no es aprobación de MR")
+        if self.label == "INDETERMINADO" and self.decision == "APROBADO":
+            raise ValueError("una etiqueta INDETERMINADO no puede aprobarse como resultado resuelto")
         return self
 
 

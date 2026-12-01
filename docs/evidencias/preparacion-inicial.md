@@ -17,6 +17,7 @@
 - P0 histórico ejecutable: no incluido en el paquete; no se reejecutó ni se inventaron resultados.
 - Entorno reproducible: CI fijado a Python 3.13 y dependencias enumeradas en `requirements-dev.txt`; Windows local observado en Python 3.13.7 (mismo minor 3.13, parche de runner independiente), pandas 2.3.3 y Docker Engine 29.9.3. pandas/Docker no se instalan en CI de contratos.
 - CI del PR previo falló inicialmente por cachés y normalización del SHA del validador; correcciones incorporadas y nuevo pipeline ampliado pendiente.
+- Revisión posterior del PR: el historial terminal ahora rechaza eventos después de FIN. La adjudicación separa etiqueta funcional, estado de revisión y hash de acta humana externa; los hashes no autentican revisores. Regresión: `pytest -q` 77 passed; Ruff, validador y `git diff --check` PASS.
 
 ## Comandos de aislamiento ejecutados
 
@@ -35,3 +36,5 @@ Perfil de control: el proceso reportó UID 65532; raíz visible en modo solo lec
 ## Revisión humana pendiente
 
 La validación estructural de contratos no aprueba TaskSpec, MRs, etiquetas ni protocolo. Se requiere revisión humana de PRE-03 y decisiones metodológicas correspondientes. El cronómetro no registra sesiones del investigador en estas pruebas; todos los tiempos de tests son sintéticos y no se incorporan como esfuerzo humano.
+
+Las adjudicaciones guardan por separado `label` (conforme/defecto confirmado/indeterminado), `decision` (aprobado/restringido/rechazado), `reviewer_id`, `reviewed_at_utc`, `evidence_sha256` y `review_act_sha256`. El hash es solo una referencia de integridad, no autenticación ni firma. Un revisor humano debe producir y custodiar un acta real con identidad verificable, motivo y testigos; el responsable debe cotejarla antes de registrar el estado. El validador estructural no puede autenticar la identidad ni convertir una etiqueta en verdad científica. `INDETERMINADO` conserva incertidumbre y no admite `APROBADO` como resultado resuelto.

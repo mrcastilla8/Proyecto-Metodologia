@@ -113,6 +113,7 @@ def _assert_same_session(events: list[EffortEvent], session_id: str, actor: str,
 
 
 def _validate_history(events: list[EffortEvent]) -> None:
+    """Valida identidad, orden y terminalidad de una única sesión del JSONL."""
     if not events:
         return
     session_ids = {event.session_id for event in events}
@@ -129,7 +130,10 @@ def _validate_history(events: list[EffortEvent]) -> None:
         raise TimerStateError("identificador de evento duplicado")
     active = False
     previous: datetime | None = None
+    finished = False
     for event in events:
+        if finished:
+            raise TimerStateError("la sesión es terminal después de FIN; no se permiten eventos posteriores")
         timestamp = event.timestamp_utc
         if timestamp.tzinfo is None or timestamp.utcoffset() is None or timestamp.utcoffset().total_seconds() != 0:
             raise TimerStateError("timestamp fuera de UTC")
@@ -147,6 +151,7 @@ def _validate_history(events: list[EffortEvent]) -> None:
             active = True
         elif event.event_type in ("PAUSA", "FIN"):
             active = False
+            finished = event.event_type == "FIN"
         previous = timestamp
 
 
