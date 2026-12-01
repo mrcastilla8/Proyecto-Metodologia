@@ -1,5 +1,7 @@
 """Pruebas negativas del validador, ejecutables sin dependencias externas."""
-import copy, json, tempfile, unittest
+import json
+import tempfile
+import unittest
 from pathlib import Path
 from scripts.validate_plan import ROOT, check_plan
 
@@ -19,7 +21,9 @@ class TestPlanValidator(unittest.TestCase):
         p = root/'planning/tasks.json'
         data=json.loads(p.read_text(encoding='utf-8'))
         for t in data['tasks']:
-            if t['id']==tid: t[field]=value;break
+            if t['id']==tid:
+                t[field]=value
+                break
         p.write_text(json.dumps(data,ensure_ascii=False,indent=2), encoding='utf-8')
 
     def test_missing_card(self):
@@ -53,4 +57,5 @@ class TestPlanValidator(unittest.TestCase):
         (r/'README.md').write_text('Contenido alterado',encoding='utf-8')
         self.assertTrue(any('Hash alterado' in e for e in check_plan(r,check_hashes=True)))
 
-if __name__ == '__main__': unittest.main()
+if __name__ == '__main__':
+    unittest.main()

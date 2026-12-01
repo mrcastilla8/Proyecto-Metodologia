@@ -1,0 +1,2 @@
+"""Registro prospectivo de esfuerzo."""
+
