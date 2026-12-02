@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+import os
 import subprocess
 import time
 from typing import Literal
@@ -27,6 +28,18 @@ FORBIDDEN_MOUNT_NAMES = frozenset({"amb_kb.json", ".env", "docker.sock"})
 FORBIDDEN_ENV_KEYS = frozenset({"GEMINI_API_KEY", "GOOGLE_API_KEY", "GOOGLE_APPLICATION_CREDENTIALS"})
 
 
+def default_non_root_user() -> str:
+    """Devuelve UID:GID no-root del host en POSIX para escribir en output_dir sin permisos amplios; 65532:65532 en Windows/root."""
+    getuid = getattr(os, "getuid", None)
+    getgid = getattr(os, "getgid", None)
+    if callable(getuid) and callable(getgid):
+        uid = int(getuid())
+        gid = int(getgid())
+        if uid != 0 and gid != 0:
+            return f"{uid}:{gid}"
+    return "65532:65532"
+
+
 class SandboxSecurityError(ValueError):
     """Violación de frontera de aislamiento o montaje prohibido."""
 
@@ -38,7 +51,7 @@ class SandboxConfig(StrictRecord):
     pids_limit: int = Field(default=32, ge=8, le=256)
     timeout_seconds: float = Field(default=15.0, gt=0, le=120.0)
     tmpfs_size: str = Field(default="16m", min_length=2)
-    user: str = Field(default="65532:65532", min_length=3)
+    user: str = Field(default_factory=default_non_root_user, min_length=3)
     network: Literal["none"] = "none"
     read_only_root: Literal[True] = True
     drop_all_caps: Literal[True] = True
@@ -48,8 +61,9 @@ class SandboxConfig(StrictRecord):
     @field_validator("user")
     @classmethod
     def non_root_user(cls, value: str) -> str:
-        if value.startswith("0:") or value == "0" or value.startswith("root"):
-            raise SandboxSecurityError("el sandbox prohíbe ejecutar como root")
+        parts = value.split(":")
+        if value == "0" or value.startswith("root") or any(p in ("0", "root") for p in parts):
+            raise SandboxSecurityError("el sandbox prohíbe ejecutar como root o gid 0")
         return value
 
 

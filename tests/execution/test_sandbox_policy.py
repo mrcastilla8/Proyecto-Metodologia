@@ -21,6 +21,8 @@ def _setup_dirs(tmp_path):
 def test_sandbox_config_rejects_root_and_relaxed_flags():
     with pytest.raises(ValidationError, match="root"):
         SandboxConfig(user="0:0")
+    with pytest.raises(ValidationError, match="root"):
+        SandboxConfig(user="1000:0")
     with pytest.raises(ValidationError):
         SandboxConfig(network="bridge")  # type: ignore[arg-type]
     with pytest.raises(ValidationError):
@@ -29,8 +31,9 @@ def test_sandbox_config_rejects_root_and_relaxed_flags():
 
 def test_build_docker_command_enforces_hardened_flags(tmp_path):
     inputs, output, sut = _setup_dirs(tmp_path)
+    cfg = SandboxConfig()
     cmd = build_docker_command(
-        config=SandboxConfig(),
+        config=cfg,
         inputs_dir=inputs,
         output_dir=output,
         sut_script=sut,
@@ -41,7 +44,8 @@ def test_build_docker_command_enforces_hardened_flags(tmp_path):
     assert "--read-only" in joined
     assert "--cap-drop ALL" in joined
     assert "--security-opt no-new-privileges" in joined
-    assert "--user 65532:65532" in joined
+    assert f"--user {cfg.user}" in joined
+    assert not cfg.user.startswith("0:")
     assert f"{inputs.resolve()}:/work/inputs:ro" in cmd
     assert f"{output.resolve()}:/work/result:rw" in cmd
 

@@ -46,7 +46,7 @@ flowchart LR
 Implementado en `SandboxConfig` y `build_docker_command` ([sandbox.py](../../src/tesis_exp/execution/sandbox.py)):
 
 - **Red:** `--network none` (inmutable).
-- **Usuario:** `--user 65532:65532` (rechaza `root` / UID `0`).
+- **Usuario:** `--user <uid:gid>` no-root (`default_non_root_user()` usa `UID:GID` no-root del host en POSIX para escribir en `/work/result` sin permisos `777`, y `65532:65532` en Windows; rechaza UID `0`, GID `0` o `root`).
 - **Sistema de archivos:** `--read-only` en raíz; `/work/inputs` y `/work/sut.py` montados `:ro`; `/work/result` montado `:rw`; `/tmp` en `tmpfs` (`noexec,nosuid,size=16m`).
 - **Capacidades y privilegios:** `--cap-drop ALL`, `--security-opt no-new-privileges`, `--init`, `--rm`.
 - **Límites de recursos:** `--memory`, `--memory-swap`, `--cpus`, `--pids-limit 32` y **timeout externo** en `subprocess.run(..., timeout=...)` con limpieza forzada `docker rm -f <container_name>`.

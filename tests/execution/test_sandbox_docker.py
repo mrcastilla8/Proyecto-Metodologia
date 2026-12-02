@@ -33,20 +33,22 @@ def _prepare_workspace(tmp_path, script_body: str):
 
 
 def test_docker_positive_control_non_root_reads_ro_and_writes_result(tmp_path):
+    cfg = SandboxConfig(timeout_seconds=30.0)
+    expected_uid, expected_gid = (int(x) for x in cfg.user.split(":"))
     inputs, output, protected, sut, lock = _prepare_workspace(
         tmp_path,
-        """
+        f"""
 import os
 from pathlib import Path
-assert os.getuid() == 65532
-assert os.getgid() == 65532
+assert os.getuid() == {expected_uid} and os.getuid() != 0
+assert os.getgid() == {expected_gid} and os.getgid() != 0
 data = Path("/work/inputs/input.csv").read_text(encoding="utf-8")
 Path("/work/result/out.csv").write_text(data + "2,20\\n", encoding="utf-8")
 print("POSITIVE_OK")
 """,
     )
     res = run_in_sandbox(
-        config=SandboxConfig(timeout_seconds=30.0),
+        config=cfg,
         inputs_dir=inputs,
         output_dir=output,
         sut_script=sut,
@@ -165,6 +167,13 @@ def test_docker_negative_enforces_external_timeout_and_memory_limit(tmp_path):
     )
     assert res_to.timed_out is True
     assert res_to.exit_code is None
+    ps = subprocess.run(
+        ["docker", "ps", "-a", "--filter", f"name={res_to.container_name}", "--format", "{{.Names}}"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    assert ps.stdout.strip() == ""
 
     sut_mem = tmp_path / "ws" / "sut_mem.py"
     sut_mem.write_text("data = bytearray(180 * 1024 * 1024)\n", encoding="utf-8")
