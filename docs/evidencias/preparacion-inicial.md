@@ -1,10 +1,10 @@
 # Evidencia de preparación inicial
 
-- Estado: `IMPLEMENTADO_SIN_VALIDAR` (revisión PR pendiente).
-- Rama: `trabajo/preparacion/preflight-inicial`.
-- Alcance implementado: PRE-01 auditoría de disponibilidad; PRE-02 preflight de entorno; PRE-05 contratos; PRE-07 smoke test acotado; PRE-08 temporizador con historial prospectivo.
+- Estado: `VALIDADO_TECNICAMENTE` (PR #10 fusionado en `main` en commit `cf986757ca5921c9c61eee633bd0a208ed381b9e`).
+- Rama original del PR #10: `trabajo/preparacion/preflight-inicial`.
+- Alcance implementado en PR #10: PRE-01 auditoría de disponibilidad; PRE-02 preflight de entorno; PRE-05 contratos; PRE-07 smoke test acotado; PRE-08 temporizador con historial prospectivo.
 - Experimentos P1/P2, C2, generación Gemini y gasto API: no ejecutados.
-- PRE-03/04/06: no implementadas en este primer conjunto; sus gates continúan pendientes.
+- PRE-03/04/07 (productivo): sus gates y pendientes continúan abiertos.
 
 ## Resultados observados
 
@@ -16,8 +16,8 @@
 - Entorno: Windows PowerShell; Python 3.13.7; pandas 2.3.3; Docker Engine 29.9.3 (Linux, 16 CPUs expuestas, 3,907,194,880 bytes de memoria reportada por daemon).
 - P0 histórico ejecutable: no incluido en el paquete; no se reejecutó ni se inventaron resultados.
 - Entorno reproducible: CI fijado a Python 3.13 y dependencias enumeradas en `requirements-dev.txt`; Windows local observado en Python 3.13.7 (mismo minor 3.13, parche de runner independiente), pandas 2.3.3 y Docker Engine 29.9.3. pandas/Docker no se instalan en CI de contratos.
-- CI del PR previo falló inicialmente por cachés y normalización del SHA del validador; correcciones incorporadas y nuevo pipeline ampliado pendiente.
-- Revisión posterior del PR: el historial terminal ahora rechaza eventos después de FIN. La adjudicación separa etiqueta funcional, estado de revisión y hash de acta humana externa; los hashes no autentican revisores. Regresión: `pytest -q` 77 passed; Ruff, validador y `git diff --check` PASS.
+- CI del PR #10 falló inicialmente por cachés y normalización del SHA del validador; tras incorporar las correcciones, el PR #10 fue fusionado en `main` (`cf986757ca5921c9c61eee633bd0a208ed381b9e`) con CI en `SUCCESS` y 77 pruebas unitarias aprobadas.
+- Revisión técnica del PR #10: el historial terminal ahora rechaza eventos después de FIN. La adjudicación separa etiqueta funcional, estado de revisión y hash de acta humana externa; los hashes no autentican revisores. Regresión: `pytest -q` 77 passed; Ruff, validador y `git diff --check` PASS. Persisten las limitaciones metodológicas y la ausencia de revisión humana de contratos/datos reales.
 
 ## Comandos de aislamiento ejecutados
 

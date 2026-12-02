@@ -5,6 +5,7 @@ from pydantic import ValidationError
 
 from tesis_exp.contracts.models import (
     AdjudicationRecord,
+    EffortEvent,
     EvidenceManifest,
     ExecutionResult,
     ExperimentRun,
@@ -205,4 +206,36 @@ def test_technical_validation_does_not_auto_approve_methodology():
         technical_state="VALIDADO_TECNICAMENTE", methodological_state="PENDIENTE",
     )
     assert evidence.methodological_state == "PENDIENTE"
+
+
+def test_execution_and_evidence_reject_invalid_states():
+    with pytest.raises(ValidationError):
+        ExecutionResult(execution_id="e", sut_id="s", status="INVALIDO", invocation_attempted=True)
+    with pytest.raises(ValidationError):
+        EvidenceManifest(
+            evidence_id="e", task_id="t", artifact_sha256=SHA, created_at_utc=NOW,
+            technical_state="ESTADO_INEXISTENTE", methodological_state="PENDIENTE",
+        )
+    with pytest.raises(ValidationError):
+        MRSpec(
+            mr_id="MR-fixture", task_id="fixture-task", precondition="p",
+            transformation="t", relation="r", domain="d", validation_state="INVALIDO",
+        )
+
+
+def test_all_nine_contracts_export_json_schema():
+    for model in (
+        TaskSpec,
+        MRSpec,
+        SUTManifest,
+        GenerationRecord,
+        ExecutionResult,
+        AdjudicationRecord,
+        EffortEvent,
+        ExperimentRun,
+        EvidenceManifest,
+    ):
+        schema = model.model_json_schema()
+        assert schema["type"] == "object"
+        assert "properties" in schema
 

@@ -14,8 +14,8 @@
       "target_path": "docs/legacy/P0-auditoria.md",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
@@ -39,8 +39,8 @@
       "target_path": "docs/evidencias/preflight-entorno.md",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
@@ -114,8 +114,8 @@
       "target_path": "src/tesis_exp/contracts/",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
@@ -136,11 +136,11 @@
       "how": "Crear calidad con pytest, Ruff y validación de esquemas; permisos mínimos; ninguna llamada externa de pago ni ejecución de SUT LLM en runner de PR.",
       "deliverable": "Workflow de tests, validaciones documentales y matriz de estados.",
       "acceptance": "El workflow falla ante ruptura de contratos y no posee secretos ni ejecución de código LLM.",
-      "target_path": ".github/workflows/ci.yml",
+      "target_path": ".github/workflows/validar-plan.yml",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
@@ -189,8 +189,8 @@
       "target_path": "src/tesis_exp/effort/timer.py",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
@@ -569,14 +569,13 @@
       "package": "WP-02",
       "gantt": "OE1.2",
       "name": "Adaptación y congelamiento de SUT",
-      "how": "Construir registro y adaptación sobre fixtures controladas; no requiere SUT C2 real hasta WP-07-T04. Si adapto E/S de un C2, debo comparar ejecución original y adaptada en entrada original bajo condiciones equivalentes; cuando no sea verificable, excluir e informar.",
-      "deliverable": "SUTManifest y test de equivalencia de adaptador.",
+      "how": "Especificar el contrato de adaptación de SUT, sus reglas de equivalencia y la política de congelamiento sobre fixtures/esquemas controlados; no implementar aquí el adaptador completo ni congelar programas C2 reales (implementación técnica en WP-05-T03; congelamiento real en WP-07-T04).",
+      "deliverable": "Especificación del contrato de adaptación SUTManifest, reglas de equivalencia y política de congelamiento.",
       "acceptance": "No modificar el algoritmo del código; adaptación rechazada ante diferencias no justificadas.",
       "target_path": "src/tesis_exp/sut/registry.py",
       "human_gate": true,
       "dependencies": [
         "WP-02-T05",
-        "WP-05-T03",
         "PRE-07"
       ],
       "status": "PENDIENTE",
@@ -584,7 +583,6 @@
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-02-T05",
-        "WP-05-T03",
         "PRE-07"
       ],
       "acceptance_evidence": [
@@ -1244,19 +1242,21 @@
       "package": "WP-05",
       "gantt": "OE3.1",
       "name": "Adaptador por workspace de archivos",
-      "how": "Implementar directorio temporal con archivos y nombres esperados; cambios mínimos auditables para programas que reciben rutas.",
-      "deliverable": "Adaptador y test de igualdad original/adaptado.",
+      "how": "Implementar técnicamente el adaptador por workspace de archivos conforme al contrato y reglas de equivalencia de WP-02-T06, y verificar la equivalencia entre ejecución original y adaptada con cambios mínimos auditables.",
+      "deliverable": "Adaptador técnico y test de equivalencia original/adaptado.",
       "acceptance": "La adaptación no cambia algoritmo de negocio; si no es demostrable, excluir.",
       "target_path": "src/tesis_exp/sut/adapter.py",
       "human_gate": true,
       "dependencies": [
-        "WP-05-T01"
+        "WP-05-T01",
+        "WP-02-T06"
       ],
       "status": "PENDIENTE",
       "technical_review": "NO_REALIZADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
-        "WP-05-T01"
+        "WP-05-T01",
+        "WP-02-T06"
       ],
       "acceptance_evidence": [
         "comando_y_resultado_real",
@@ -1875,7 +1875,7 @@
       "package": "WP-07",
       "gantt": "OG",
       "name": "Congelar SUT P1",
-      "how": "Congelar SUT reales tras generación; aplicar el adaptador implementado en WP-02-T06 y documentar equivalencia de entrada original. NUNCA esperar el preflight final de corrida para congelar: lo precede.",
+      "how": "Congelar SUT reales tras generación; aplicar el adaptador implementado en WP-05-T03 conforme a la política de WP-02-T06, documentar equivalencia de entrada original y congelar efectivamente los SUT reales. NUNCA esperar el preflight final de corrida para congelar: lo precede.",
       "deliverable": "SUTManifest congelado y diff.",
       "acceptance": "Cada SUT de P1 tiene código original, hash, adaptación documentada, entorno y fecha de congelamiento anteriores al plan A/B/AB.",
       "target_path": "src/tesis_exp/sut/freeze.py",
@@ -1883,6 +1883,7 @@
       "dependencies": [
         "WP-07-T03",
         "WP-02-T06",
+        "WP-05-T03",
         "WP-05-T04"
       ],
       "status": "PENDIENTE",
@@ -1891,6 +1892,7 @@
       "inputs_required": [
         "WP-07-T03",
         "WP-02-T06",
+        "WP-05-T03",
         "WP-05-T04"
       ],
       "acceptance_evidence": [

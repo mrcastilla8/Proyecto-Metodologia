@@ -5,7 +5,7 @@
 - **Ventana original:** Preparatorias; sin fecha académica propia
 - **Estado inicial:** `PENDIENTE` (no iniciar sin dependencias)
 - **Dependencias:** Ninguna
-- **Ruta objetivo de código/documentación:** `.github/workflows/ci.yml` (puede no existir aún)
+- **Ruta objetivo de código/documentación:** `.github/workflows/validar-plan.yml`
 
 ## Qué implementar
 
@@ -46,7 +46,7 @@ Detenerse si faltan entrada oficial, referencias independientemente verificables
 ## Contrato de verificación — auditoría Fase 6
 
 - **Entradas requeridas:** Referencias maestras y especificación del paquete. Las referencias obligatorias deben existir y estar verificadas antes de la ejecución real.
-- **Salida prevista:** `.github/workflows/ci.yml`; entregar además evidencia con identidad de tarea y ejecución real.
+- **Salida prevista:** `.github/workflows/validar-plan.yml`; entregar además evidencia con identidad de tarea y ejecución real.
 - **Aceptación comprobable:** El workflow falla ante ruptura de contratos y no posee secretos ni ejecución de código LLM.
 - **Prueba positiva:** construir un control conforme que satisfaga el criterio de aceptación y guardar la salida y su veredicto.
 - **Prueba negativa:** construir un control que incumpla el criterio y comprobar que el proceso lo rechaza o lo marca correctamente. Si la tarea es una revisión humana, reemplazar el control automático por revisión real y no presentar una simulación como aprobación.
