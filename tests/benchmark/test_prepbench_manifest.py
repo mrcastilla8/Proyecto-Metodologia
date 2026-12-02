@@ -1,3 +1,4 @@
+import hashlib
 from pathlib import Path
 import json
 
@@ -8,6 +9,7 @@ from tesis_exp.benchmark.prepbench import (
     build_prepbench_manifest,
     materialize_clarified_workspace,
     validate_manifest_file,
+    write_manifest_file,
 )
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -108,3 +110,62 @@ def test_materialize_clarified_workspace_excludes_amb_kb_and_rejects_symlinks(tm
         pytest.skip("El entorno Windows actual no permite crear symlinks sin privilegios")
     with pytest.raises(ValueError, match="symlink"):
         materialize_clarified_workspace(case_dir, tmp_path / "ws/bad")
+
+
+def test_materialize_clarified_workspace_rejects_query_symlink_overlap_and_dirty_dest(tmp_path):
+    case_dir = tmp_path / "data/case_001"
+    (case_dir / "inputs").mkdir(parents=True)
+    (case_dir / "inputs/t1.csv").write_text("a,b\n1,2\n", encoding="utf-8")
+    (case_dir / "query_full.md").write_text("Full clarified request\n", encoding="utf-8")
+    gt_dir = tmp_path / "protected_gt"
+    gt_dir.mkdir(parents=True)
+    gt_file = gt_dir / "secret_gt.md"
+    gt_file.write_text("GT", encoding="utf-8")
+
+    # Solapamiento con fuente, segmento prohibido y ruta protegida
+    with pytest.raises(ValueError, match="solapa"):
+        materialize_clarified_workspace(case_dir, case_dir / "sub")
+    with pytest.raises(ValueError, match="segmento protegido"):
+        materialize_clarified_workspace(case_dir, tmp_path / "gt/ws")
+    with pytest.raises(ValueError, match="solapa"):
+        materialize_clarified_workspace(case_dir, gt_dir / "ws", protected_roots=(gt_dir,))
+
+    # Destino preexistente con archivo ajeno
+    dirty = tmp_path / "ws/dirty"
+    dirty.mkdir(parents=True)
+    (dirty / "ajeno.txt").write_text("x", encoding="utf-8")
+    with pytest.raises(ValueError, match="no está vacío"):
+        materialize_clarified_workspace(case_dir, dirty)
+
+    # query_full.md como symlink hacia material protegido
+    case_sym = tmp_path / "data/case_002"
+    (case_sym / "inputs").mkdir(parents=True)
+    (case_sym / "inputs/t1.csv").write_text("a\n1\n", encoding="utf-8")
+    try:
+        (case_sym / "query_full.md").symlink_to(gt_file)
+    except OSError:
+        pytest.skip("El entorno Windows actual no permite crear symlinks sin privilegios")
+    with pytest.raises(ValueError, match="symlink"):
+        materialize_clarified_workspace(case_sym, tmp_path / "ws/sym_q")
+
+
+def test_manifest_and_sha256sums_use_deterministic_lf_and_match_bytes(tmp_path):
+    manifest_bytes = MANIFEST_PATH.read_bytes()
+    assert b"\r\n" not in manifest_bytes, "prepbench.json debe conservar LF determinista sin CRLF"
+
+    sums_path = REPO_ROOT / "SHA256SUMS.txt"
+    sums_bytes = sums_path.read_bytes()
+    assert b"\r\n" not in sums_bytes, "SHA256SUMS.txt debe conservar LF determinista sin CRLF"
+
+    entries = dict(
+        line.split("  ", 1)[::-1]
+        for line in sums_bytes.decode("utf-8").splitlines()
+        if line.strip()
+    )
+    assert entries["datasets/manifests/prepbench.json"] == hashlib.sha256(manifest_bytes).hexdigest()
+
+    # write_manifest_file garantiza LF incluso en Windows
+    manifest = validate_manifest_file(MANIFEST_PATH)
+    out = tmp_path / "re_manifest.json"
+    write_manifest_file(manifest, out)
+    assert b"\r\n" not in out.read_bytes()

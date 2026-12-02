@@ -306,23 +306,69 @@ def build_prepbench_manifest(
     )
 
 
+FORBIDDEN_WORKSPACE_SEGMENTS = frozenset(
+    {"gt", "reference", "adjudication", "adjudicacion", "referencia", "secrets", ".git"}
+)
+
+
+def write_manifest_file(manifest: PrepBenchManifest, path: Path) -> None:
+    """Escribe el manifiesto en UTF-8 sin BOM con saltos de línea LF deterministas."""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(manifest.model_dump_json(indent=2) + "\n")
+
+
 def validate_manifest_file(path: Path) -> PrepBenchManifest:
     """Carga y valida estrictamente un manifiesto PrepBench desde disco."""
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     return PrepBenchManifest.model_validate(raw)
 
 
-def materialize_clarified_workspace(case_dir: Path, dest_dir: Path) -> Path:
+def materialize_clarified_workspace(
+    case_dir: Path,
+    dest_dir: Path,
+    *,
+    protected_roots: tuple[Path, ...] = (),
+) -> Path:
     """Prepara un workspace `clarified` seguro copiando archivos regulares sin symlinks ni GT/amb_kb."""
-    src_case = Path(case_dir).resolve()
+    raw_case = Path(case_dir)
+    if raw_case.is_symlink():
+        raise ValueError(f"case_dir no puede ser symlink: {raw_case}")
+    src_case = raw_case.resolve()
     query_full = src_case / "query_full.md"
     inputs_dir = src_case / "inputs"
+
+    if query_full.is_symlink():
+        raise ValueError(f"query_full.md no puede ser symlink: {query_full}")
     if not query_full.is_file():
         raise FileNotFoundError(f"falta query_full.md en {src_case}")
+    if not query_full.resolve().is_relative_to(src_case):
+        raise ValueError(f"query_full.md escapa de {src_case}")
+
+    if inputs_dir.is_symlink():
+        raise ValueError(f"inputs/ no puede ser symlink: {inputs_dir}")
     if not inputs_dir.is_dir():
         raise FileNotFoundError(f"falta inputs/ en {src_case}")
 
-    dest = Path(dest_dir).resolve()
+    raw_dest = Path(dest_dir)
+    if raw_dest.is_symlink():
+        raise ValueError(f"dest_dir no puede ser symlink: {raw_dest}")
+    dest = raw_dest.resolve()
+
+    if FORBIDDEN_WORKSPACE_SEGMENTS & {part.lower() for part in dest.parts}:
+        raise ValueError(f"dest_dir contiene segmento protegido prohibido: {dest}")
+
+    for root in (src_case, *(Path(p).resolve() for p in protected_roots)):
+        if dest == root or dest.is_relative_to(root) or root.is_relative_to(dest):
+            raise ValueError(f"dest_dir se solapa con ruta fuente o protegida: {root}")
+
+    if dest.exists():
+        if not dest.is_dir():
+            raise ValueError(f"dest_dir existe y no es un directorio: {dest}")
+        if any(dest.iterdir()):
+            raise ValueError(f"dest_dir preexistente no está vacío; podría contener archivos ajenos o symlinks: {dest}")
+
     dest_inputs = dest / "inputs"
     dest_result = dest / "result"
     dest_inputs.mkdir(parents=True, exist_ok=True)
