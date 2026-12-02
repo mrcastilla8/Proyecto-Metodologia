@@ -21,7 +21,7 @@
 - [WP-02-T03 — Banco C0 de referencias conformes](WP-02-T03.md)
 - [WP-02-T04 — Mutantes C1 no equivalentes](WP-02-T04.md)
 - [WP-02-T05 — Cliente generador C2](WP-02-T05.md)
-- [WP-02-T06 — Adaptación y congelamiento de SUT](WP-02-T06.md)
+- [WP-02-T06 — Especificación del contrato de adaptación y política de congelamiento](WP-02-T06.md)
 - [WP-02-T07 — Adjudicación ciega e independiente](WP-02-T07.md)
 - [WP-02-T08 — Reporte de caracterización](WP-02-T08.md)
 - [WP-03-T01 — Contrato MRSpec](WP-03-T01.md)

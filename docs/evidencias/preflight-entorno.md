@@ -65,6 +65,27 @@ Resultado: **PASS** (bloqueo esperado, exit code `1`)
 OSError: [Errno 30] Read-only file system: '/test_ro.txt'
 ```
 
+### 4. Control negativo de aislamiento frente a secreto sintético en el host
+
+Se creó temporalmente en el host una variable de entorno sintética (`PRE02_SYNTHETIC_SECRET`) y un archivo temporal en `$env:TEMP` (`pre02_synthetic_secret.txt`), sin transmitirlos al contenedor mediante `-e` ni montajes `-v`, y se eliminaron inmediatamente tras la prueba en el bloque `finally`.
+
+Comando:
+
+```powershell
+$secretFile = Join-Path $env:TEMP "pre02_synthetic_secret.txt"; Set-Content -Path $secretFile -Value "SYNTHETIC_SECRET_TEST_VALUE_000" -NoNewline; $env:PRE02_SYNTHETIC_SECRET = "SYNTHETIC_SECRET_TEST_VALUE_000"; try { docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges --pids-limit 32 --memory 128m --cpus 0.5 --tmpfs /tmp:rw,noexec,nosuid,size=8m --user 65532:65532 python:3.12-alpine python -c "import os, sys; env_hit = 'PRE02_SYNTHETIC_SECRET' in os.environ; file_hit = os.path.exists(r'$secretFile'); print('env_hit:', env_hit, 'file_hit:', file_hit); sys.exit(1 if (not env_hit and not file_hit) else 0)" 2>&1; echo "exit_code=$LASTEXITCODE" } finally { Remove-Item Env:PRE02_SYNTHETIC_SECRET -ErrorAction SilentlyContinue; Remove-Item $secretFile -ErrorAction SilentlyContinue }
+```
+
+Resultado: **PASS** (acceso bloqueado, exit code `1`)
+
+```text
+env_hit: False file_hit: False
+exit_code=1
+```
+
+Qué demuestra esta prueba y cuáles son sus límites:
+- **Demuestra:** que un secreto sintético presente exclusivamente en el host (como variable de entorno y como archivo temporal) no es visible dentro del contenedor restringido cuando no se inyecta por `-e` ni se monta por `-v`.
+- **Límites:** no evalúa montajes productivos de entradas/workspaces, no prueba lectura negativa sobre un volumen de referencia montado en el runner real ni certifica aislamiento completo frente a escapes o carga hostil; esas garantías corresponden a `PRE-07` y `WP-05-T04`.
+
 ## Limitaciones reales
 
 - Esta validación comprueba disponibilidad del entorno Windows/Docker y el perfil básico de contenedor sin red, sin privilegios y con raíz en solo lectura.

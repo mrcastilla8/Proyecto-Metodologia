@@ -568,7 +568,7 @@
       "id": "WP-02-T06",
       "package": "WP-02",
       "gantt": "OE1.2",
-      "name": "Adaptación y congelamiento de SUT",
+      "name": "Especificación del contrato de adaptación y política de congelamiento",
       "how": "Especificar el contrato de adaptación de SUT, sus reglas de equivalencia y la política de congelamiento sobre fixtures/esquemas controlados; no implementar aquí el adaptador completo ni congelar programas C2 reales (implementación técnica en WP-05-T03; congelamiento real en WP-07-T04).",
       "deliverable": "Especificación del contrato de adaptación SUTManifest, reglas de equivalencia y política de congelamiento.",
       "acceptance": "No modificar el algoritmo del código; adaptación rechazada ante diferencias no justificadas.",
