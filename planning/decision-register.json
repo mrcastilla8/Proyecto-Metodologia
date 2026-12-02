@@ -61,8 +61,8 @@
     {
       "id": "DEC-09",
       "question": "Repositorio remoto",
-      "policy": "GitHub público deseado por usuario, pero NO creado/publicado hasta superar Fase 6; revisión de licencias y secretos previa",
-      "status": "PENDIENTE_FASE6",
+      "policy": "Repositorio público publicado en https://github.com/mrcastilla8/Proyecto-Metodologia (rama main, PR #10 fusionado); permanecen pendientes la verificación de licencias, procedencia de datos PrepBench y demás controles V0.",
+      "status": "PUBLICADO_CON_CONTROLES_PENDIENTES",
       "gate": "V0"
     }
   ]

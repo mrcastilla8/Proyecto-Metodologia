@@ -35,7 +35,7 @@ Repositorio de especificaciones para ejecutar las ocho actividades del Gantt aca
 
 ## Límites del paquete
 
-No contiene una API key, código LLM, datasets descargados, resultados experimentales, ni aprobación humana. No se ha creado ni publicado un repositorio GitHub remoto. Las rutas de código son **objetivos de implementación**, no pruebas de que existan.
+No contiene una API key, código LLM, datasets descargados, resultados experimentales, ni aprobación humana. El repositorio remoto está publicado en `https://github.com/mrcastilla8/Proyecto-Metodologia` (rama principal `main`, con PR #10 fusionado), pero las rutas de código aún no implementadas siguen siendo **objetivos de implementación**, no pruebas de que existan. La incorporación de `Gantt_Calendarizacion_Semanas_14_15_Graphviz_v3.zip` permanece pendiente al no estar disponible en el workspace local.
 
 ## Fuentes de planificación
 
