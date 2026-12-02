@@ -17,6 +17,7 @@ __pycache__/
 /datasets/raw/
 /experiments/p1/runs/
 /experiments/p2/runs/
+/artifacts/effort/
 /evidence/private/
 /secrets/
 *.key
