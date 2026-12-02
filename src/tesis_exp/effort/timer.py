@@ -17,7 +17,16 @@ class TimerStateError(ValueError):
 
 
 class EffortTimer:
-    def __init__(self, path: Path, *, session_id: str, actor: str, artifact_sha256: str, lock_timeout: float = 5.0):
+    def __init__(
+        self,
+        path: Path,
+        *,
+        session_id: str,
+        actor: str,
+        artifact_sha256: str,
+        lock_timeout: float = 5.0,
+        synthetic: bool = False,
+    ):
         if actor not in {"HUMANO", "AGENTE", "CPU"}:
             raise ValueError("actor debe ser HUMANO, AGENTE o CPU")
         self.path = Path(path)
@@ -25,6 +34,7 @@ class EffortTimer:
         self.actor = actor
         self.artifact_sha256 = artifact_sha256
         self.lock_timeout = lock_timeout
+        self.synthetic = bool(synthetic)
         self.lock_path = self.path.with_name(self.path.name + ".lock")
 
     @contextmanager
@@ -76,7 +86,7 @@ class EffortTimer:
                 timestamp_utc=now,
                 actor=self.actor,
                 artifact_sha256=self.artifact_sha256,
-                synthetic=False,
+                synthetic=self.synthetic,
             )
             _validate_history([*current, event])
             payload = (event.model_dump_json() + "\n").encode("utf-8")

@@ -47,7 +47,7 @@ def _resolve_artifact_sha256(artifact: str | None, artifact_sha256: str | None) 
     return resolved
 
 
-def _load_meta(session_file: Path) -> dict[str, str]:
+def _load_meta(session_file: Path) -> dict[str, object]:
     meta_file = _meta_path(session_file)
     if not meta_file.is_file():
         raise ValueError(f"no existe metadata de sesión en {meta_file}")
@@ -60,10 +60,13 @@ def _load_meta(session_file: Path) -> dict[str, str]:
         raise ValueError("metadata de sesión incompleta o corrupta")
     if data["assistance_mode"] not in ASSISTANCE_MODES:
         raise ValueError(f"assistance_mode inválido en metadata: {data['assistance_mode']}")
+    if "synthetic" in data and not isinstance(data["synthetic"], bool):
+        raise ValueError("synthetic en metadata debe ser booleano")
+    data.setdefault("synthetic", False)
     return data
 
 
-def _save_meta(session_file: Path, meta: dict[str, str]) -> None:
+def _save_meta(session_file: Path, meta: dict[str, object]) -> None:
     meta_file = _meta_path(session_file)
     if meta_file.exists():
         existing = _load_meta(session_file)
@@ -71,7 +74,8 @@ def _save_meta(session_file: Path, meta: dict[str, str]) -> None:
             raise TimerStateError("la metadata de sesión ya existe y no coincide con los parámetros recibidos")
         return
     meta_file.parent.mkdir(parents=True, exist_ok=True)
-    meta_file.write_text(json.dumps(meta, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    with meta_file.open("w", encoding="utf-8", newline="\n") as handle:
+        handle.write(json.dumps(meta, indent=2, ensure_ascii=False) + "\n")
 
 
 def _completed_intervals_seconds(events: list[EffortEvent]) -> float:
@@ -118,6 +122,11 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=ASSISTANCE_MODES,
         help="Modalidad de asistencia declarada.",
     )
+    p_start.add_argument(
+        "--synthetic",
+        action="store_true",
+        help="Marca la sesión como sintética (solo pruebas; excluida de active_seconds).",
+    )
 
     for name, aliases, help_text in (
         ("pausa", ["pause"], "Pausar sesión activa."),
@@ -139,18 +148,20 @@ def run_cli(argv: Sequence[str] | None = None) -> dict[str, object]:
     if args.command in ("inicio", "start"):
         artifact_sha256 = _resolve_artifact_sha256(args.artifact, args.artifact_sha256)
         artifact_id = args.artifact_id or args.artifact or args.session_id
-        meta = {
+        meta: dict[str, object] = {
             "session_id": args.session_id,
             "actor": args.actor,
             "artifact_id": artifact_id,
             "artifact_sha256": artifact_sha256,
             "assistance_mode": args.assistance_mode,
+            "synthetic": bool(args.synthetic),
         }
         timer = EffortTimer(
             session_file,
-            session_id=meta["session_id"],
-            actor=meta["actor"],
-            artifact_sha256=meta["artifact_sha256"],
+            session_id=str(meta["session_id"]),
+            actor=str(meta["actor"]),
+            artifact_sha256=str(meta["artifact_sha256"]),
+            synthetic=bool(meta["synthetic"]),
         )
         _save_meta(session_file, meta)
         event = timer.start()
@@ -168,9 +179,10 @@ def run_cli(argv: Sequence[str] | None = None) -> dict[str, object]:
     meta = _load_meta(session_file)
     timer = EffortTimer(
         session_file,
-        session_id=meta["session_id"],
-        actor=meta["actor"],
-        artifact_sha256=meta["artifact_sha256"],
+        session_id=str(meta["session_id"]),
+        actor=str(meta["actor"]),
+        artifact_sha256=str(meta["artifact_sha256"]),
+        synthetic=bool(meta.get("synthetic", False)),
     )
 
     if args.command in ("pausa", "pause"):
@@ -200,6 +212,7 @@ def run_cli(argv: Sequence[str] | None = None) -> dict[str, object]:
     if args.command in ("fin", "finish"):
         event = timer.finish()
         events = timer._events()
+        is_synthetic = any(e.synthetic for e in events)
         return {
             "command": "FIN",
             "session_file": str(session_file),
@@ -207,12 +220,13 @@ def run_cli(argv: Sequence[str] | None = None) -> dict[str, object]:
             "event_id": event.event_id,
             "event_type": event.event_type,
             "timestamp_utc": event.timestamp_utc.isoformat(),
-            "active_seconds": active_seconds(events),
+            "active_seconds": None if is_synthetic else active_seconds(events),
         }
 
     events = timer._events()
     status = _session_status(events)
-    final_active = active_seconds(events) if status == "FINALIZADA" else None
+    is_synthetic = any(e.synthetic for e in events)
+    final_active = active_seconds(events) if (status == "FINALIZADA" and not is_synthetic) else None
     return {
         "command": "ESTADO",
         "session_file": str(session_file),

@@ -7,14 +7,14 @@ import pytest
 
 from tesis_exp.contracts.models import EffortEvent
 from tesis_exp.effort.cli import compute_file_sha256, main, run_cli
-from tesis_exp.effort.timer import TimerStateError
+from tesis_exp.effort.timer import TimerStateError, active_seconds
 
 SHA = "d" * 64
 
 
 def test_cli_full_lifecycle_with_artifact_file(tmp_path):
     artifact = tmp_path / "acta.md"
-    artifact.write_text("# Acta de prueba sintética\n", encoding="utf-8")
+    artifact.write_text("# Acta de prueba\n", encoding="utf-8")
     session_file = tmp_path / "sesion.jsonl"
 
     start = run_cli(
@@ -23,7 +23,9 @@ def test_cli_full_lifecycle_with_artifact_file(tmp_path):
             "--session-file",
             str(session_file),
             "--session-id",
-            "pre04-test-01",
+            "cpu-test-01",
+            "--actor",
+            "CPU",
             "--artifact",
             str(artifact),
             "--artifact-id",
@@ -120,6 +122,7 @@ def test_cli_rejects_invalid_transition_and_returns_nonzero_exit(tmp_path, capsy
                 SHA,
                 "--assistance-mode",
                 "REVISION_HUMANA_PROPUESTA_IA",
+                "--synthetic",
             ]
         )
         == 0
@@ -153,6 +156,7 @@ def test_cli_rejects_restarting_existing_session_with_different_meta(tmp_path):
             SHA,
             "--assistance-mode",
             "HUMANO_SOLO",
+            "--synthetic",
         ]
     )
     with pytest.raises(TimerStateError, match="no coincide"):
@@ -167,8 +171,37 @@ def test_cli_rejects_restarting_existing_session_with_different_meta(tmp_path):
                 SHA,
                 "--assistance-mode",
                 "HUMANO_SOLO",
+                "--synthetic",
             ]
         )
+
+
+def test_cli_synthetic_human_session_never_counts_as_real_active_seconds(tmp_path):
+    session_file = tmp_path / "syn_hum.jsonl"
+    start = run_cli(
+        [
+            "inicio",
+            "--session-file",
+            str(session_file),
+            "--session-id",
+            "syn-h1",
+            "--actor",
+            "HUMANO",
+            "--artifact-sha256",
+            SHA,
+            "--assistance-mode",
+            "HUMANO_SOLO",
+            "--synthetic",
+        ]
+    )
+    assert start["synthetic"] is True
+    time.sleep(0.002)
+    finished = run_cli(["fin", "--session-file", str(session_file)])
+    assert finished["active_seconds"] is None
+    events = [EffortEvent.model_validate_json(line) for line in session_file.read_text(encoding="utf-8").splitlines()]
+    assert all(e.synthetic is True for e in events)
+    with pytest.raises(ValueError, match="real"):
+        active_seconds(events)
 
 
 def test_script_wrapper_and_module_entrypoint_run_status(tmp_path):
@@ -184,6 +217,7 @@ def test_script_wrapper_and_module_entrypoint_run_status(tmp_path):
             SHA,
             "--assistance-mode",
             "ASISTIDO_IA",
+            "--synthetic",
         ]
     )
     proc = subprocess.run(

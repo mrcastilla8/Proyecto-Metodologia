@@ -12,7 +12,7 @@ SHA = "b" * 64
 START = datetime(2026, 11, 30, 12, tzinfo=timezone.utc)
 
 
-def event(kind, seconds, *, session="s", actor="HUMANO", artifact=SHA, event_id=None):
+def event(kind, seconds, *, session="s", actor="CPU", artifact=SHA, event_id=None, synthetic=False):
     return EffortEvent(
         session_id=session,
         event_id=event_id or f"id-{kind}-{seconds}",
@@ -20,6 +20,7 @@ def event(kind, seconds, *, session="s", actor="HUMANO", artifact=SHA, event_id=
         timestamp_utc=START + timedelta(seconds=seconds),
         actor=actor,
         artifact_sha256=artifact,
+        synthetic=synthetic,
     )
 
 
@@ -27,8 +28,15 @@ def write_events(path, events):
     path.write_text("".join(item.model_dump_json() + "\n" for item in events), encoding="utf-8")
 
 
-def make_timer(path, *, session="s", actor="HUMANO", artifact=SHA, timeout=0.1):
-    return EffortTimer(path, session_id=session, actor=actor, artifact_sha256=artifact, lock_timeout=timeout)
+def make_timer(path, *, session="s", actor="CPU", artifact=SHA, timeout=0.1, synthetic=False):
+    return EffortTimer(
+        path,
+        session_id=session,
+        actor=actor,
+        artifact_sha256=artifact,
+        lock_timeout=timeout,
+        synthetic=synthetic,
+    )
 
 
 def test_timer_persists_real_event_transitions(tmp_path):
@@ -134,6 +142,16 @@ def test_agent_and_cpu_effort_remain_attributed_to_their_actual_actor(tmp_path):
         timer = make_timer(tmp_path / f"{actor}.jsonl", session=actor, actor=actor)
         assert timer.start().actor == actor
         assert timer.finish().actor == actor
+
+
+def test_synthetic_human_events_are_flagged_and_rejected_by_active_seconds(tmp_path):
+    path = tmp_path / "synthetic_human.jsonl"
+    timer = make_timer(path, session="syn-hum", actor="HUMANO", synthetic=True)
+    assert timer.start().synthetic is True
+    assert timer.finish().synthetic is True
+    events = timer._events()
+    with pytest.raises(ValueError, match="real"):
+        active_seconds(events)
 
 
 def _race_start(path, barrier, queue):
