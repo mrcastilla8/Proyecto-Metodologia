@@ -164,8 +164,8 @@
       "target_path": "docs/evidencias/aislamiento.md",
       "human_gate": false,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
