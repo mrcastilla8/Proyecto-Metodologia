@@ -2,7 +2,7 @@
 
 ## Alcance y orden de lectura
 
-1. Lee este archivo, `README.md`, `docs/00-plan-maestro.md`, `docs/01-protocolo-experimental.md`, `docs/04-puertas-de-control.md`, `docs/12-secuencia-ejecutable.md`, `docs/13-politica-seleccion-presupuesto.md` y la ficha de tarea `docs/tasks/<ID>.md`.
+1. Lee este archivo, `README.md`, `docs/00-plan-maestro.md`, `docs/01-protocolo-experimental.md`, `docs/04-puertas-de-control.md`, `docs/12-secuencia-ejecutable.md`, `docs/13-politica-seleccion-presupuesto.md` y la ficha de tarea `docs/tasks/<ID>.md`. Si trabajas en `PRE-04`, generación `C2` o configuración de Gemini, lee primero `docs/contexto-google-cloud-gemini.md`.
 2. Antes de editar, comprueba en `planning/tasks.json` las dependencias y el estado real. El estado inicial de todo es PENDIENTE.
 3. Trabaja exclusivamente dentro del alcance de la tarea aceptada, en rama nueva desde `origin/main` cuando exista remoto. Si no existe, no simules `origin/main`.
 4. Implementa y prueba; realiza commits en español. Abre PR y solicita revisión. **No hagas merge automáticamente**.
@@ -26,8 +26,8 @@
 
 ## Seguridad, publicación y costo
 
-- Nunca publiques ni registres API keys o contenidos sensibles. Usa `GEMINI_API_KEY` local por entorno.
-- El endpoint/modelo exacto es **PENDIENTE DE PREFLIGHT**. No interpretes nombres propuestos de Gemini como acceso confirmado; registra el modelo efectivamente disponible, versión y cuota.
+- Nunca publiques ni registres API keys o contenidos sensibles. En `PRE-04` el acceso real se verificó mediante OAuth local de Google Cloud CLI sobre Gemini Enterprise Agent Platform (`aiplatform.googleapis.com`), sin requerir `GEMINI_API_KEY` de AI Studio; ninguna llamada de inferencia queda autorizada por defecto.
+- En `PRE-04` se validó técnicamente el modelo `gemini-3.8-flash` (ubicación `global`, HTTP 200 el 2026-12-02), quedando **PENDIENTE** la revisión metodológica humana y una nueva verificación de disponibilidad/cuotas/Spend Cap antes de generar `C2`.
 - Límite presupuestario inicial de referencia: 5 USD, **sin activar facturación sin aprobación humana**. Control de tokens local no es bloqueo garantizado por proveedor.
 - Los SUT no confiables se ejecutan exclusivamente en sandbox restringido, sin red/privilegios/secrets/GT/socket Docker. No ejecutes SUT LLM en CI de PR.
 - Verifica permisos de redistribución de artefactos PrepBench antes de incorporarlos a Git público.

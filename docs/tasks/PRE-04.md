@@ -11,6 +11,8 @@
 
 Realizar una sola llamada mínima mediante variable de entorno GEMINI_API_KEY: listar o consultar modelo disponible, registrar ID exacto, cuota, parámetros y errores sin guardar secretos. No facturar ni cambiar modelo sin autorización.
 
+> **Nota de ejecución técnica (2026-12-02):** El acceso real de `PRE-04` se verificó mediante autenticación OAuth local de Google Cloud CLI sobre Gemini Enterprise Agent Platform (`aiplatform.googleapis.com`), sin utilizar la API key originalmente prevista para Google AI Studio. Los criterios de aceptación originales se conservan íntegros y la revisión humana sigue `PENDIENTE` (ver [contexto-google-cloud-gemini.md](../contexto-google-cloud-gemini.md) y [preflight-modelo.md](../evidencias/preflight-modelo.md)).
+
 ## Cómo proceder
 
 1. Leer el contrato y protocolo en `docs/01-protocolo-experimental.md`, la arquitectura en `docs/02-arquitectura.md` y las puertas en `docs/04-puertas-de-control.md`.
