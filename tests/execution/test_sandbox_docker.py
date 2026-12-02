@@ -9,7 +9,10 @@ from tesis_exp.execution.sandbox import SandboxConfig, SandboxSecurityError, run
 def _docker_ready() -> bool:
     if shutil.which("docker") is None:
         return False
-    probe = subprocess.run(["docker", "info"], capture_output=True, text=True, check=False)
+    try:
+        probe = subprocess.run(["docker", "info"], capture_output=True, text=True, timeout=5, check=False)
+    except subprocess.TimeoutExpired:
+        return False
     return probe.returncode == 0
 
 

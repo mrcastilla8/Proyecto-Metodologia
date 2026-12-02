@@ -15,7 +15,7 @@ flowchart LR
   end
 
   subgraph S["2. Sandbox SUT (Docker local secuencial)"]
-    CNT["Contenedor python:3.12-alpine (--network none, --read-only, uid 65532)"]
+    CNT["Contenedor python:3.12-alpine (--network none, --read-only, usuario no-root)"]
     M_IN["/work/inputs (:ro)"]
     M_SUT["/work/sut.py (:ro)"]
     M_RES["/work/result (:rw)"]
@@ -46,7 +46,7 @@ flowchart LR
 Implementado en `SandboxConfig` y `build_docker_command` ([sandbox.py](../../src/tesis_exp/execution/sandbox.py)):
 
 - **Red:** `--network none` (inmutable).
-- **Usuario:** `--user <uid:gid>` no-root (`default_non_root_user()` usa `UID:GID` no-root del host en POSIX para escribir en `/work/result` sin permisos `777`, y `65532:65532` en Windows; rechaza UID `0`, GID `0` o `root`).
+- **Usuario:** `--user <uid:gid>` no-root (`default_non_root_user()` usa `UID:GID` no-root del host en POSIX cuando corresponde para escribir en `/work/result` sin permisos `777`, y `65532:65532` en Windows/fallback; rechaza UID `0`, GID `0` o `root`).
 - **Sistema de archivos:** `--read-only` en raíz; `/work/inputs` y `/work/sut.py` montados `:ro`; `/work/result` montado `:rw`; `/tmp` en `tmpfs` (`noexec,nosuid,size=16m`).
 - **Capacidades y privilegios:** `--cap-drop ALL`, `--security-opt no-new-privileges`, `--init`, `--rm`.
 - **Límites de recursos:** `--memory`, `--memory-swap`, `--cpus`, `--pids-limit 32` y **timeout externo** en `subprocess.run(..., timeout=...)` con limpieza forzada `docker rm -f <container_name>`.
@@ -64,7 +64,7 @@ Comando ejecutado: `py -3.13 -m pytest -v tests/execution` (`10 passed in 12.76s
 | `test_build_docker_command_rejects_forbidden_segments_and_files` | Política (unit) | Rechazo de rutas `gt/` y archivo `amb_kb.json` | **PASS** |
 | `test_build_docker_command_rejects_protected_overlap_and_forbidden_env` | Política (unit) | Rechazo de solapamiento con `protected_dirs` y `GEMINI_API_KEY` | **PASS** |
 | `test_build_docker_command_rejects_symlink_in_inputs` | Política (unit) | Rechazo de symlink en `inputs/` hacia archivo externo | **PASS** |
-| `test_docker_positive_control_non_root_reads_ro_and_writes_result` | Docker real | UID/GID `65532`, lectura `/work/inputs/input.csv` y escritura `/work/result/out.csv` | **PASS** |
+| `test_docker_positive_control_non_root_reads_ro_and_writes_result` | Docker real | Usuario no-root (`UID:GID` del host en POSIX, `65532:65532` en Windows/fallback), lectura `/work/inputs/input.csv` y escritura `/work/result/out.csv` | **PASS** |
 | `test_docker_negative_blocks_network_socket_and_readonly_fs` | Docker real | Bloqueo de `socket.connect(('1.1.1.1', 80))`, escritura en `/` y en `/work/inputs` | **PASS** |
 | `test_docker_negative_blocks_host_secret_reference_creds_and_socket` | Docker real | Invisibilidad de `PRE07_SYNTHETIC_CRED`, `GEMINI_API_KEY`, `/var/run/docker.sock`, secreto sintético, referencia sintética, traversal `../` y symlink interno en `/work/result` | **PASS** |
 | `test_docker_negative_rejects_pre_mount_symlink_escape` | Docker real | Bloqueo previo al montaje de symlink en `inputs/` hacia secreto sintético | **PASS** |
