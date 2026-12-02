@@ -6,7 +6,17 @@
       "id": "DEC-01",
       "question": "Modelo generador Gemini exacto",
       "policy": "Gemini API como opción principal; preferencia gemini-3.8-flash solo si API real soporta cuenta; no cambio de modelo sin aprobación",
-      "status": "PENDIENTE_PREFLIGHT",
+      "status": "VALIDADO_TECNICAMENTE_PRE04",
+      "technical_evidence": {
+        "model": "gemini-3.8-flash",
+        "platform": "Gemini Enterprise Agent Platform (aiplatform.googleapis.com)",
+        "location": "global",
+        "auth_method": "OAuth local vía Google Cloud CLI",
+        "verified_at_utc": "2026-12-02T07:49:35Z",
+        "http_status": 200,
+        "evidence_doc": "docs/evidencias/preflight-modelo.md"
+      },
+      "pending_human_review": "Elección metodológica y revisión humana de PRE-04 todavía pendientes de formalización",
       "gate": "V0"
     },
     {

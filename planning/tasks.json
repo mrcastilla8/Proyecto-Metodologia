@@ -89,8 +89,8 @@
       "target_path": "docs/evidencias/preflight-modelo.md",
       "human_gate": true,
       "dependencies": [],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
