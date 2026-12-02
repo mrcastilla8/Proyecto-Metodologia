@@ -65,7 +65,7 @@ class EffortTimer:
         with self._locked():
             current = self._events_unlocked()
             if current:
-                _assert_same_session(current, self.session_id, self.actor, self.artifact_sha256)
+                _assert_same_session(current, self.session_id, self.actor, self.artifact_sha256, self.synthetic)
             last_type = current[-1].event_type if current else None
             allowed = {
                 None: {"INICIO"},
@@ -113,13 +113,21 @@ class EffortTimer:
         return self._append("FIN")
 
 
-def _assert_same_session(events: list[EffortEvent], session_id: str, actor: str, artifact_sha256: str) -> None:
+def _assert_same_session(
+    events: list[EffortEvent],
+    session_id: str,
+    actor: str,
+    artifact_sha256: str,
+    synthetic: bool = False,
+) -> None:
     if any(event.session_id != session_id for event in events):
         raise TimerStateError("el historial contiene eventos de otra sesión")
     if any(event.actor != actor for event in events):
         raise TimerStateError("la sesión no puede mezclar participantes o fuentes de tiempo")
     if any(event.artifact_sha256 != artifact_sha256 for event in events):
         raise TimerStateError("el artefacto asociado cambió durante la sesión")
+    if any(event.synthetic != synthetic for event in events):
+        raise TimerStateError("la sesión no puede mezclar eventos sintéticos y reales")
 
 
 def _validate_history(events: list[EffortEvent]) -> None:
@@ -129,6 +137,7 @@ def _validate_history(events: list[EffortEvent]) -> None:
     session_ids = {event.session_id for event in events}
     actors = {event.actor for event in events}
     artifacts = {event.artifact_sha256 for event in events}
+    synthetics = {event.synthetic for event in events}
     event_ids = [event.event_id for event in events]
     if len(session_ids) != 1:
         raise TimerStateError("historial mezcla sesiones")
@@ -136,6 +145,8 @@ def _validate_history(events: list[EffortEvent]) -> None:
         raise TimerStateError("historial mezcla participantes o fuentes de tiempo")
     if len(artifacts) != 1:
         raise TimerStateError("historial mezcla artefactos")
+    if len(synthetics) != 1:
+        raise TimerStateError("historial mezcla eventos sintéticos y reales")
     if len(event_ids) != len(set(event_ids)):
         raise TimerStateError("identificador de evento duplicado")
     active = False

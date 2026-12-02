@@ -154,6 +154,27 @@ def test_synthetic_human_events_are_flagged_and_rejected_by_active_seconds(tmp_p
         active_seconds(events)
 
 
+def test_timer_rejects_mixing_synthetic_and_real_events_on_append_and_load(tmp_path):
+    path = tmp_path / "mixed_synthetic.jsonl"
+    write_events(path, [event("INICIO", 0, actor="HUMANO", synthetic=False)])
+    with pytest.raises(TimerStateError, match="sintéticos y reales"):
+        make_timer(path, actor="HUMANO", synthetic=True).pause()
+
+    write_events(path, [event("INICIO", 0, actor="HUMANO", synthetic=True)])
+    with pytest.raises(TimerStateError, match="sintéticos y reales"):
+        make_timer(path, actor="HUMANO", synthetic=False).pause()
+
+    write_events(
+        path,
+        [
+            event("INICIO", 0, actor="HUMANO", synthetic=False),
+            event("FIN", 1, actor="HUMANO", synthetic=True),
+        ],
+    )
+    with pytest.raises(TimerStateError, match="mezcla eventos sintéticos y reales"):
+        make_timer(path, actor="HUMANO", synthetic=False)._events()
+
+
 def _race_start(path, barrier, queue):
     timer = make_timer(path, timeout=2)
     barrier.wait()

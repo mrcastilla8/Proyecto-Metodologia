@@ -9,7 +9,7 @@
 - Archivos generados y SHA: `src/tesis_exp/effort/timer.py`, `src/tesis_exp/effort/cli.py`, `src/tesis_exp/effort/__main__.py`, `scripts/effort_timer.py`, `tests/effort/test_timer.py`, `tests/effort/test_cli.py`, `docs/evidencias/PRE-08.md` (hashes registrados en `SHA256SUMS.txt`).
 - Gate técnico: `APROBADA`
 - Gate metodológico y acta humana (si aplica): `NO_APLICA` (`human_gate=false`)
-- Desviaciones, riesgos y limitaciones: **Bloqueo de cierre a `COMPLETADO`:** el criterio de aceptación exige el primer evento real rastreable de una sesión humana. Todas las ejecuciones actuales son pruebas unitarias sintéticas; no se ha registrado ni se debe inventar ni reconstruir retrospectivamente una sesión humana real. Por ello permanece en `VALIDADO_TECNICAMENTE`.
+- Desviaciones, riesgos y limitaciones: **Bloqueo de cierre a `COMPLETADO`:** el criterio de aceptación exige el primer evento real rastreable de una sesión humana. Los fixtures y ejecuciones de pruebas unitarias en `tests/effort/` son exclusivamente sintéticos (no constituyen evidencia de sesiones humanas reales); no se ha registrado ni se debe inventar ni reconstruir retrospectivamente una sesión humana real. Por ello permanece en `VALIDADO_TECNICAMENTE`.
 
 ## Interfaz CLI para el investigador (`scripts/effort_timer.py` / `python -m tesis_exp.effort`)
 
