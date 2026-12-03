@@ -5,8 +5,8 @@
     {
       "id": "DEC-01",
       "question": "Modelo generador Gemini exacto",
-      "policy": "Gemini API como opción principal; preferencia gemini-3.8-flash solo si API real soporta cuenta; no cambio de modelo sin aprobación",
-      "status": "VALIDADO_TECNICAMENTE_PRE04",
+      "policy": "Gemini Enterprise Agent Platform (aiplatform.googleapis.com) con gemini-3.8-flash en global; OAuth local vía Google Cloud CLI; no cambio de modelo ni inferencia sin autorización",
+      "status": "DECIDIDO_METODOLOGICAMENTE",
       "technical_evidence": {
         "model": "gemini-3.8-flash",
         "platform": "Gemini Enterprise Agent Platform (aiplatform.googleapis.com)",
@@ -16,7 +16,20 @@
         "http_status": 200,
         "evidence_doc": "docs/evidencias/preflight-modelo.md"
       },
-      "pending_human_review": "Elección metodológica y revisión humana de PRE-04 todavía pendientes de formalización",
+      "human_approval": {
+        "decision": "APROBADO",
+        "reviewer_id": "mrcastilla8",
+        "approved_at_utc": "2026-12-03T01:09:17Z",
+        "evidence_doc": "docs/evidencias/aprobaciones-pre03-pre04.md",
+        "conditions": [
+          "No realizar inferencias sin autorización específica",
+          "Verificar cuotas, tarifas y Spend Cap antes de generar C2",
+          "Mantener separación de GT, referencia y generación",
+          "No utilizar el modelo para obtener componentes internos ni realizar ingeniería inversa",
+          "No afirmar que los créditos promocionales absorbieron cargos sin conciliación en Cloud Billing",
+          "No cambiar de modelo sin autorización"
+        ]
+      },
       "gate": "V0"
     },
     {

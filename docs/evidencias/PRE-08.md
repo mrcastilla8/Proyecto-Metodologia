@@ -1,6 +1,6 @@
 # Evidencia de tarea PRE-08
 
-- Estado: `VALIDADO_TECNICAMENTE`
+- Estado: `COMPLETADO`
 - Rama/commit/PR: `trabajo/castilla/pre08-cronometraje-real` (extiende `src/tesis_exp/effort/timer.py` de PR #10 `cf986757ca5921c9c61eee633bd0a208ed381b9e`)
 - Responsable técnico: Agente de desarrollo (encargo acotado)
 - Dependencias satisfechas: Ninguna requerida
@@ -9,7 +9,22 @@
 - Archivos generados y SHA: `src/tesis_exp/effort/timer.py`, `src/tesis_exp/effort/cli.py`, `src/tesis_exp/effort/__main__.py`, `scripts/effort_timer.py`, `tests/effort/test_timer.py`, `tests/effort/test_cli.py`, `docs/evidencias/PRE-08.md` (hashes registrados en `SHA256SUMS.txt`).
 - Gate técnico: `APROBADA`
 - Gate metodológico y acta humana (si aplica): `NO_APLICA` (`human_gate=false`)
-- Desviaciones, riesgos y limitaciones: **Bloqueo de cierre a `COMPLETADO`:** el criterio de aceptación exige el primer evento real rastreable de una sesión humana. Los fixtures y ejecuciones de pruebas unitarias en `tests/effort/` son exclusivamente sintéticos (no constituyen evidencia de sesiones humanas reales); no se ha registrado ni se debe inventar ni reconstruir retrospectivamente una sesión humana real. Por ello permanece en `VALIDADO_TECNICAMENTE`.
+- Desviaciones, riesgos y limitaciones: Los fixtures y ejecuciones de pruebas unitarias en `tests/effort/` son exclusivamente sintéticos; el cierre a `COMPLETADO` se respalda en la primera sesión humana real verificada abajo. El archivo JSONL privado permanece fuera de Git (`artifacts/effort/` en `.gitignore`) y este tiempo de revisión administrativa no se mezcla con las métricas futuras de esfuerzo OE3 (especificación y mantenimiento de relaciones metamórficas).
+
+## Primer registro humano real verificado (resumen sanitizado)
+
+- **Sesión (`session_id`):** `hum-pre-cierre-01`
+- **Actor y naturaleza:** `actor: "HUMANO"`, `synthetic: false`
+- **Modalidad (`assistance_mode`):** `REVISION_HUMANA_PROPUESTA_IA`
+- **Artefacto revisado:** `PRE-03_PRE-04_CIERRE` ([aprobaciones-pre03-pre04.md](aprobaciones-pre03-pre04.md))
+- **SHA-256 del artefacto:** `8611b60995333663cbf0fe1861de760e827eddb4603b68e8334c2cd0e7cc5eaa`
+- **Eventos observados:**
+  - `INICIO` (`event_id`: `142c2522-338f-4177-bbad-c9ea3a7468fc`) — `2026-12-03T01:23:23.792683+00:00`
+  - `FIN` (`event_id`: `eef1fcde-5902-4b4d-8927-ade542ef0202`) — `2026-12-03T01:25:07.316132+00:00`
+- **Estado y duración activa neta:** `FINALIZADA`, `event_count: 2`, `active_seconds: 103.523449`
+- **Integridad verificada en local (`effort_timer.py estado`):**
+  - `artifacts/effort/PRE-08-revision-pre03-pre04-01.jsonl` (excluido de Git) — SHA-256 local: `02bb916c0082c386524966cbc8b2ea5ed440cba3081d6e542941938f492188b7`
+  - `artifacts/effort/PRE-08-revision-pre03-pre04-01.jsonl.meta.json` (excluido de Git) — SHA-256 local: `b9bd9f16f17425f97543d7ff832e3184314b4c1856eee79ce7eb8852b6770474`
 
 ## Interfaz CLI para el investigador (`scripts/effort_timer.py` / `python -m tesis_exp.effort`)
 

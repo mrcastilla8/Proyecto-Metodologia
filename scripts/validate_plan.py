@@ -109,7 +109,17 @@ def check_plan(root: Path = ROOT, *, check_hashes: bool = True) -> list[str]:
             if hashlib.sha256(p.read_bytes()).hexdigest()!=digest:
                 errors.append(f'Hash alterado {rel}')
         ignored_caches = {'.git', '.pytest_cache', '.ruff_cache', '__pycache__', '.venv'}
-        expected = {str(p.relative_to(root)).replace('\\','/') for p in root.rglob('*') if p.is_file() and not ignored_caches.intersection(p.parts) and p.name != 'SHA256SUMS.txt' and p.suffix not in ('.pyc', '.pyo')}
+        ignored_prefixes = {('artifacts', 'effort'), ('evidence', 'private'), ('secrets',)}
+        expected = {
+            str(p.relative_to(root)).replace('\\', '/')
+            for p in root.rglob('*')
+            if p.is_file()
+            and not ignored_caches.intersection(p.parts)
+            and p.relative_to(root).parts[:2] not in ignored_prefixes
+            and p.relative_to(root).parts[:1] not in ignored_prefixes
+            and p.name != 'SHA256SUMS.txt'
+            and p.suffix not in ('.pyc', '.pyo')
+        }
         if covered != expected:
             errors.append(f'SHA256SUMS no cubre inventario: faltan={len(expected-covered)} sobran={len(covered-expected)}')
     return errors
