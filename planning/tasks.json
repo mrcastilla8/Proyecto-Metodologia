@@ -438,8 +438,8 @@
       "dependencies": [
         "WP-01-T02"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-01-T02"
@@ -465,8 +465,8 @@
       "dependencies": [
         "WP-02-T01"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T01"
@@ -493,8 +493,8 @@
         "WP-02-T02",
         "WP-01-T04"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-02-T02",
@@ -521,8 +521,8 @@
       "dependencies": [
         "WP-02-T03"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T03"
@@ -549,8 +549,8 @@
         "PRE-04",
         "PRE-05"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "PRE-04",
@@ -578,8 +578,8 @@
         "WP-02-T05",
         "PRE-07"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-02-T05",
@@ -608,8 +608,8 @@
         "WP-01-T04",
         "WP-02-T03"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-02-T02",
@@ -637,8 +637,8 @@
       "dependencies": [
         "WP-02-T07"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T07"
