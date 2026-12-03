@@ -219,6 +219,39 @@ class GeminiClient:
             api_invocation_made=False,
         )
 
+    def _build_error_output(
+        self,
+        *,
+        generation_id: str,
+        task_id: str,
+        prompt_sha: str,
+        timestamp_utc: datetime,
+        attempt_index: int,
+        is_mock: bool,
+        error_state: GeminiErrorState,
+        error_detail: str,
+        http_status: int | None = None,
+    ) -> GeminiClientOutput:
+        # En ejecuciones con transporte mock/fixture nunca se realizó una llamada real a la API:
+        # GenerationRecord exige status="PLANIFICADO" cuando api_invocation_made=False.
+        record_status: Literal["PLANIFICADO", "ERROR"] = "PLANIFICADO" if is_mock else "ERROR"
+        return GeminiClientOutput(
+            record=GenerationRecord(
+                generation_id=generation_id,
+                task_id=task_id,
+                model_requested=self.params.model,
+                prompt_sha256=prompt_sha,
+                timestamp_utc=timestamp_utc,
+                attempt_index=attempt_index,
+                status=record_status,
+                api_invocation_made=not is_mock,
+            ),
+            is_mock_or_fixture=is_mock,
+            error_state=error_state,
+            http_status=http_status,
+            error_detail=error_detail,
+        )
+
     def generate(
         self,
         *,
@@ -247,18 +280,13 @@ class GeminiClient:
             try:
                 token = self._token_provider()
             except Exception as exc:
-                return GeminiClientOutput(
-                    record=GenerationRecord(
-                        generation_id=generation_id,
-                        task_id=task_id,
-                        model_requested=self.params.model,
-                        prompt_sha256=prompt_sha,
-                        timestamp_utc=now,
-                        attempt_index=attempt_index,
-                        status="ERROR",
-                        api_invocation_made=not is_mock,
-                    ),
-                    is_mock_or_fixture=is_mock,
+                return self._build_error_output(
+                    generation_id=generation_id,
+                    task_id=task_id,
+                    prompt_sha=prompt_sha,
+                    timestamp_utc=now,
+                    attempt_index=attempt_index,
+                    is_mock=is_mock,
                     error_state=GeminiErrorState.ERROR_AUTH,
                     error_detail=redact_secrets(str(exc)),
                 )
@@ -269,35 +297,25 @@ class GeminiClient:
         except LiveInferenceNotAuthorizedError:
             raise
         except Exception as exc:
-            return GeminiClientOutput(
-                record=GenerationRecord(
-                    generation_id=generation_id,
-                    task_id=task_id,
-                    model_requested=self.params.model,
-                    prompt_sha256=prompt_sha,
-                    timestamp_utc=now,
-                    attempt_index=attempt_index,
-                    status="ERROR",
-                    api_invocation_made=True,
-                ),
-                is_mock_or_fixture=is_mock,
+            return self._build_error_output(
+                generation_id=generation_id,
+                task_id=task_id,
+                prompt_sha=prompt_sha,
+                timestamp_utc=now,
+                attempt_index=attempt_index,
+                is_mock=is_mock,
                 error_state=GeminiErrorState.ERROR_TRANSPORTE,
                 error_detail=redact_secrets(str(exc), token),
             )
 
         if resp.http_status != 200:
-            return GeminiClientOutput(
-                record=GenerationRecord(
-                    generation_id=generation_id,
-                    task_id=task_id,
-                    model_requested=self.params.model,
-                    prompt_sha256=prompt_sha,
-                    timestamp_utc=now,
-                    attempt_index=attempt_index,
-                    status="ERROR",
-                    api_invocation_made=True,
-                ),
-                is_mock_or_fixture=is_mock,
+            return self._build_error_output(
+                generation_id=generation_id,
+                task_id=task_id,
+                prompt_sha=prompt_sha,
+                timestamp_utc=now,
+                attempt_index=attempt_index,
+                is_mock=is_mock,
                 error_state=GeminiErrorState.ERROR_HTTP,
                 http_status=resp.http_status,
                 error_detail=f"HTTP {resp.http_status}",
@@ -306,18 +324,13 @@ class GeminiClient:
         try:
             model_resolved, text, finish_reason, usage = parse_generate_content_response(resp.body_text)
         except ValueError as exc:
-            return GeminiClientOutput(
-                record=GenerationRecord(
-                    generation_id=generation_id,
-                    task_id=task_id,
-                    model_requested=self.params.model,
-                    prompt_sha256=prompt_sha,
-                    timestamp_utc=now,
-                    attempt_index=attempt_index,
-                    status="ERROR",
-                    api_invocation_made=True,
-                ),
-                is_mock_or_fixture=is_mock,
+            return self._build_error_output(
+                generation_id=generation_id,
+                task_id=task_id,
+                prompt_sha=prompt_sha,
+                timestamp_utc=now,
+                attempt_index=attempt_index,
+                is_mock=is_mock,
                 error_state=GeminiErrorState.ERROR_RESPUESTA_INVALIDA,
                 http_status=resp.http_status,
                 error_detail=str(exc),

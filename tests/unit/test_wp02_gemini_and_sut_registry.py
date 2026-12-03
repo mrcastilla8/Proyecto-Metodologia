@@ -54,24 +54,28 @@ def test_gemini_client_mock_success_and_error_states_without_secret_leak():
     assert res.record.model_resolved == "gemini-3.8-flash"
     assert res.usage is not None and res.usage.total_token_count == 15
 
-    # Error de transporte no filtra el token secreto
+    # 2. Excepción del transporte (no filtra el token secreto y api_invocation_made=False)
     def crash_transport(url: str, payload: dict, token: str) -> TransportResponse:
         raise RuntimeError(f"fallo con Bearer {token}")
 
     err_client = GeminiClient(transport=crash_transport, token_provider=lambda: "SECRET_OAUTH_TOKEN_XYZ")
     err_res = err_client.generate(generation_id="g_err", task_id="case_001", prompt="Hola")
+    assert err_res.is_mock_or_fixture is True
     assert err_res.error_state == GeminiErrorState.ERROR_TRANSPORTE
-    assert err_res.record.status == "ERROR"
-    assert err_res.record.api_invocation_made is True
+    assert err_res.record.status == "PLANIFICADO"
+    assert err_res.record.api_invocation_made is False
     assert "SECRET_OAUTH_TOKEN_XYZ" not in (err_res.error_detail or "")
 
-    # Error HTTP 417
+    # 3. Error HTTP 417
     http_err_client = GeminiClient(transport=lambda u, p, t: TransportResponse(http_status=417, body_text=""))
     http_res = http_err_client.generate(generation_id="g_417", task_id="case_001", prompt="Hola")
+    assert http_res.is_mock_or_fixture is True
     assert http_res.error_state == GeminiErrorState.ERROR_HTTP
     assert http_res.http_status == 417
+    assert http_res.record.status == "PLANIFICADO"
+    assert http_res.record.api_invocation_made is False
 
-    # Respuesta sin modelVersion
+    # 4. Respuesta JSON inválida / sin modelVersion
     bad_json_client = GeminiClient(
         transport=lambda u, p, t: TransportResponse(
             http_status=200,
@@ -79,7 +83,24 @@ def test_gemini_client_mock_success_and_error_states_without_secret_leak():
         )
     )
     bad_res = bad_json_client.generate(generation_id="g_bad", task_id="case_001", prompt="Hola")
+    assert bad_res.is_mock_or_fixture is True
     assert bad_res.error_state == GeminiErrorState.ERROR_RESPUESTA_INVALIDA
+    assert bad_res.record.status == "PLANIFICADO"
+    assert bad_res.record.api_invocation_made is False
+
+    # 5. Fallo de autenticación simulado
+    def failing_token() -> str:
+        raise RuntimeError("gcloud sin sesión activa")
+
+    auth_err_client = GeminiClient(
+        transport=ok_transport,
+        token_provider=failing_token,
+    )
+    auth_res = auth_err_client.generate(generation_id="g_auth", task_id="case_001", prompt="Hola")
+    assert auth_res.is_mock_or_fixture is True
+    assert auth_res.error_state == GeminiErrorState.ERROR_AUTH
+    assert auth_res.record.status == "PLANIFICADO"
+    assert auth_res.record.api_invocation_made is False
 
 
 def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
