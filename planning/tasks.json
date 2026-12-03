@@ -64,9 +64,9 @@
       "target_path": "datasets/manifests/prepbench.json",
       "human_gate": true,
       "dependencies": [],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "APROBADA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
       ],
@@ -89,9 +89,9 @@
       "target_path": "docs/evidencias/preflight-modelo.md",
       "human_gate": true,
       "dependencies": [],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "APROBADA",
       "inputs_required": [
         "Referencias maestras y especificación del paquete"
       ],
@@ -189,7 +189,7 @@
       "target_path": "src/tesis_exp/effort/timer.py",
       "human_gate": false,
       "dependencies": [],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [

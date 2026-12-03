@@ -54,6 +54,7 @@ La CI usa Python 3.13 y las dependencias de desarrollo fijadas en `requirements-
 ## Documentación auditada adicional
 
 - [Contexto operativo de Google Cloud y Gemini](docs/contexto-google-cloud-gemini.md): proyecto, plataforma Agent Platform, Spend Cap, transporte HTTP 417/200 y estado de `PRE-04`.
+- [Aprobaciones humanas PRE-03 y PRE-04 (DEC-01)](docs/evidencias/aprobaciones-pre03-pre04.md): registro explícito del investigador responsable para el cierre del paquete `PRE`.
 - `docs/12-secuencia-ejecutable.md`: orden por etapas y ruptura de dependencias temporales imposibles.
 - `docs/13-politica-seleccion-presupuesto.md`: muestreo, criterios, fuentes de entradas y presupuestos reales.
 - `docs/14-seguridad-y-revisiones.md`: entorno no confiable, aprobación semántica y esfuerzo prospectivo.
