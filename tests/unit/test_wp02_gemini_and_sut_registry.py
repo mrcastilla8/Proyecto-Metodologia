@@ -28,6 +28,11 @@ def test_gemini_client_blocks_live_calls_by_default():
     with pytest.raises(LiveInferenceNotAuthorizedError):
         client.generate(generation_id="g1", task_id="case_001", prompt="Genera script")
 
+    # Incluso con allow_live_calls=True, el transporte live está deshabilitado hasta WP-07-T03
+    live_stub = GeminiClient(allow_live_calls=True)
+    with pytest.raises(LiveInferenceNotAuthorizedError, match="WP-07-T03"):
+        live_stub.generate(generation_id="g2", task_id="case_001", prompt="Genera script")
+
 
 def test_gemini_client_mock_success_and_error_states_without_secret_leak():
     def ok_transport(url: str, payload: dict, token: str) -> TransportResponse:
@@ -42,6 +47,8 @@ def test_gemini_client_mock_success_and_error_states_without_secret_leak():
 
     client = GeminiClient(transport=ok_transport, token_provider=lambda: "SECRET_OAUTH_TOKEN_XYZ")
     res = client.generate(generation_id="g_ok", task_id="case_001", prompt="Hola")
+    assert res.is_mock_or_fixture is True
+    assert res.record.api_invocation_made is False
     assert res.error_state == GeminiErrorState.NONE
     assert res.record.status == "EXITO"
     assert res.record.model_resolved == "gemini-3.8-flash"

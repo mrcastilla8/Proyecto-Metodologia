@@ -18,8 +18,15 @@ from tesis_exp.adjudication.statuses import (
     adjudicate_sut_status,
 )
 from tesis_exp.contracts.models import ReviewState
-from tesis_exp.controls.c0.bank import evaluate_c0_bank
-from tesis_exp.controls.c1.mutants import evaluate_c1_mutants
+from tesis_exp.contracts.task_spec import FunctionalTaskSpec
+from tesis_exp.controls.c0.bank import EXACT_COVERED_ASPECTS, build_dev_task_specs, evaluate_c0_bank, get_c0_control_fixtures
+from tesis_exp.controls.c1.mutants import (
+    evaluate_c1_mutants,
+    evaluate_single_mutant,
+    mut_case_003_strict_less_than_filter,
+)
+from tesis_exp.oracle.comparators import TabularData, compare_against_spec
+from tesis_exp.oracle.reference import run_reference
 from tesis_exp.reporting.oe1 import OE1UnitRecord, build_oe1_report
 
 SHA_A = "a" * 64
@@ -73,6 +80,9 @@ def test_wp02_t03_c0_bank_reproducible_and_no_universal_claim():
     assert len(controls) == 3
     for ctrl in controls:
         assert ctrl.corpus == "C0"
+        assert ctrl.development_candidates_covered == "3_of_8"
+        assert ctrl.negative_control_verified is True
+        assert ctrl.covered_aspects == EXACT_COVERED_ASPECTS[ctrl.task_id]
         assert ctrl.universal_correctness_claimed is False
         assert ctrl.human_review == ReviewState.PENDIENTE
 
@@ -81,22 +91,91 @@ def test_wp02_t04_c1_mutants_separate_silent_positives_from_equivalent_and_failu
     mutants = evaluate_c1_mutants()
     by_id = {m.mutant_id: m for m in mutants}
 
-    # 4 mutantes silenciosos positivos con testigo independiente
+    # 4 mutantes silenciosos positivos con testigo real y confirmación humana separada
     for mid in ("c1_001_omit_blue", "c1_001_order_desc", "c1_002_last_dup", "c1_003_lt_filter"):
-        assert by_id[mid].disposition == "VALID_SILENT_MUTANT"
-        assert by_id[mid].adjudicated_status == SUTAdjudicationStatus.DEFECTO_SEMANTICO_CONFIRMADO
-        assert by_id[mid].witness_sha256 is not None
-        assert by_id[mid].is_llm_c2 is False
+        m = by_id[mid]
+        assert m.disposition == "VALID_SILENT_MUTANT"
+        assert m.auto_verification == "AUTO_DISCREPANCIA_SILENCIOSA"
+        assert m.human_confirmation == ReviewState.PENDIENTE
+        assert m.adjudicated_status == SUTAdjudicationStatus.DEFECTO_SEMANTICO_CONFIRMADO
+        assert m.witness is not None
+        assert m.witness_sha256 == m.witness.witness_sha256
+        assert m.witness.discrepancy_detail
+        assert m.is_llm_c2 is False
 
     # Mutante equivalente excluido de positivos
     assert by_id["c1_001_equiv_noop"].disposition == "EQUIVALENT_EXCLUDED"
-    assert by_id["c1_001_equiv_noop"].witness_sha256 is None
+    assert by_id["c1_001_equiv_noop"].auto_verification == "AUTO_EQUIVALENTE"
+    assert by_id["c1_001_equiv_noop"].witness is None
 
     # Mutantes con crash o esquema inválido excluidos de positivos silenciosos
     assert by_id["c1_001_crash"].disposition == "TECHNICAL_FAILURE_EXCLUDED"
     assert by_id["c1_001_crash"].adjudicated_status == SUTAdjudicationStatus.EXCEPCION
     assert by_id["c1_001_extra_col"].disposition == "TECHNICAL_FAILURE_EXCLUDED"
     assert by_id["c1_001_extra_col"].adjudicated_status == SUTAdjudicationStatus.SALIDA_INVALIDA
+
+
+def test_wp02_t04_c1_003_lt_filter_only_mutates_boundary_and_preserves_dates():
+    specs = build_dev_task_specs()
+    spec_003 = specs["case_003"]
+    valid_in, _ = get_c0_control_fixtures()["case_003"]
+    c0_out = run_reference("case_003", valid_in)
+    mut_out = mut_case_003_strict_less_than_filter(valid_in)
+
+    # Salida estructuralmente admisible
+    comp = compare_against_spec(mut_out, c0_out, spec_003)
+    assert comp.structural_valid is True
+    assert comp.equivalent is False
+
+    # Comportamiento idéntico en filas no afectadas (idx=0..clen-2, aquí mes 1 y 2 para Ana/Luis)
+    # Solo falta la fila frontera donde Length == Contract Length (Ana mes 2: 10/02/2019 y Luis mes 1: 05/01/2019)
+    assert len(mut_out.rows) == 1
+    assert mut_out.rows[0] == {
+        "Payment Date": "10/01/2019",
+        "Name": "Ana",
+        "Monthly Cost": 15,
+        "Contract Length (months)": 2,
+        "Start Date": "10/01/2019",
+    }
+
+    # Prueba con contrato de 3 meses para comprobar que el desplazamiento de mes (+1 mes) NO está mutado
+    three_month_in = {
+        "input_01.csv": TabularData(
+            columns=("Name", "Monthly Cost", "Contract Length (months)", "Start Date"),
+            rows=({"Name": "Carla", "Monthly Cost": 30, "Contract Length (months)": 3, "Start Date": "2019-01-15"},),
+        ),
+        "input_02.csv": TabularData(columns=("Length",), rows=({"Length": 1}, {"Length": 2}, {"Length": 3})),
+    }
+    c0_3m = run_reference("case_003", three_month_in)
+    mut_3m = mut_case_003_strict_less_than_filter(three_month_in)
+    assert mut_3m.rows == c0_3m.rows[:2]  # Mes 1 (15/01/2019) y Mes 2 (15/02/2019) exactos; solo falta Mes 3
+
+
+def test_wp02_t04_mutant_without_concrete_witness_is_indeterminate(monkeypatch):
+    from tesis_exp.oracle import comparators
+
+    specs = build_dev_task_specs()
+    valid_in, _ = get_c0_control_fixtures()["case_001"]
+    orig_compare = comparators.compare_against_spec
+
+    def _no_witness_compare(actual, expected, spec: FunctionalTaskSpec):
+        res = orig_compare(actual, expected, spec)
+        return res.model_copy(update={"first_witness": None})
+
+    monkeypatch.setattr("tesis_exp.oracle.classification.compare_against_spec", _no_witness_compare)
+    res = evaluate_single_mutant(
+        mutant_id="c1_no_wit",
+        task_id="case_001",
+        category="orden",
+        diff_summary="Sin testigo",
+        tags=[DefectTag.DEF_ORD],
+        fn=lambda x: TabularData(columns=run_reference("case_001", x).columns, rows=tuple(reversed(run_reference("case_001", x).rows))),
+        valid_in=valid_in,
+        spec=specs["case_001"],
+    )
+    assert res.disposition == "INDETERMINADO_EVIDENCIA_INSUFICIENTE"
+    assert res.auto_verification == "AUTO_EVIDENCIA_INSUFICIENTE"
+    assert res.witness is None
 
 
 def test_wp02_t07_blind_adjudication_hides_arm_and_validates_tags():

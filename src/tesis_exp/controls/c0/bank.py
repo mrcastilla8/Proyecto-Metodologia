@@ -25,13 +25,15 @@ MANIFEST_SHA = "e05e347e7091a4390bd3e2c4da2763948fabc4e6d74fe98b8ba9570bbe3675d7
 class C0ControlCase(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: str = "1.0"
+    schema_version: str = "2.0"
     control_id: str
     task_id: str
     corpus: Literal["C0"] = "C0"
     reference_id: str
     domain_scope: str
     covered_aspects: list[str]
+    negative_control_verified: bool
+    development_candidates_covered: Literal["3_of_8"] = "3_of_8"
     universal_correctness_claimed: Literal[False] = False
     human_review: ReviewState = ReviewState.PENDIENTE
     witness_sha256: str = Field(min_length=64, max_length=64)
@@ -191,7 +193,12 @@ def get_c0_control_fixtures() -> dict[str, tuple[dict[str, TabularData], dict[st
                     ),
                 ),
             },
-            {},
+            {
+                "input_01.csv": TabularData(
+                    columns=("City", "Metric", "Value", "Date"),
+                    rows=({"City": "London", "Metric": "Wind Speed", "Value": 12, "Date": "2019-02-16 00:00:00"},),
+                ),
+            },
         ),
         "case_003": (
             {
@@ -215,27 +222,36 @@ def get_c0_control_fixtures() -> dict[str, tuple[dict[str, TabularData], dict[st
     }
 
 
+EXACT_COVERED_ASPECTS: dict[str, list[str]] = {
+    "case_001": ["agrupacion", "derivada_suma", "orden_obligatorio", "formato_fecha", "fuera_de_dominio_mes"],
+    "case_002": ["union_tablas", "nulos_y_blancos", "filtro_ciudad", "deduplicacion_first", "pivot_ancho", "fuera_de_dominio_columna_faltante"],
+    "case_003": ["expansion_cartesiana", "cardinalidad", "aritmetica_fechas", "orden_round_robin", "fuera_de_dominio_entero_invalido"],
+}
+
+
 def evaluate_c0_bank() -> list[C0ControlCase]:
-    """Ejecuta y verifica reproducibilidad del banco C0 sobre controles positivos y negativos."""
+    """Ejecuta y verifica reproducibilidad del banco C0 (3 de 8 candidatos de desarrollo) con controles positivos y negativos."""
     fixtures = get_c0_control_fixtures()
     results: list[C0ControlCase] = []
     for task_id, (valid_in, neg_in) in fixtures.items():
         meta = get_reference_metadata(task_id)
         out = run_reference(task_id, valid_in)
-        if neg_in:
-            try:
-                run_reference(task_id, neg_in)
-            except ReferenceDomainError:
-                pass
-            else:
-                raise AssertionError(f"C0 {task_id} debió rechazar entrada negativa fuera de dominio")
+        if not neg_in:
+            raise AssertionError(f"C0 {task_id} carece de fixture negativo")
+        try:
+            run_reference(task_id, neg_in)
+        except ReferenceDomainError:
+            neg_verified = True
+        else:
+            raise AssertionError(f"C0 {task_id} debió rechazar entrada negativa fuera de dominio")
         results.append(
             C0ControlCase(
                 control_id=f"ctrl_c0_{task_id}",
                 task_id=task_id,
                 reference_id=meta.reference_id,
-                domain_scope=f"Dominio controlado sintético para {task_id} (sin corrección universal)",
-                covered_aspects=["nulos", "duplicados", "cardinalidad", "orden", "agrupaciones", "frontera"],
+                domain_scope=f"Dominio controlado sintético para {task_id} (alcance 3/8 candidatos; sin corrección universal)",
+                covered_aspects=EXACT_COVERED_ASPECTS[task_id],
+                negative_control_verified=neg_verified,
                 witness_sha256=_hash_obj(out.rows),
             )
         )

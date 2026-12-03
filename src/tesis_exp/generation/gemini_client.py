@@ -78,6 +78,7 @@ class GeminiClientOutput(BaseModel):
 
     schema_version: str = "1.0"
     record: GenerationRecord
+    is_mock_or_fixture: bool = True
     error_state: GeminiErrorState = GeminiErrorState.NONE
     generated_text: str | None = None
     finish_reason: str | None = None
@@ -140,28 +141,15 @@ def gcloud_access_token_provider() -> str:
 
 
 def curl_stdin_transport(url: str, payload: dict[str, Any], token: str) -> TransportResponse:
-    """Transporte seguro basado en curl.exe -K - (UTF-8 sin BOM, Expect suprimido, sin redirecciones)."""
-    cfg_lines = [
-        f'header = "Authorization: Bearer {token}"',
-        'header = "Content-Type: application/json"',
-        'header = "Expect:"',
-        "--silent",
-        "--show-error",
-        "--retry",
-        "0",
-        "--write-out",
-        "\\n%{http_code}",
-        "-X",
-        "POST",
-        url,
-        "--data-binary",
-        "@-",
-    ]
-    # curl -K - lee configuración por stdin; para separar cuerpo JSON usamos archivo temporal en memoria no disponible,
-    # así que pasamos el payload en línea única JSON solo cuando se invoca en entorno autorizado.
-    _ = cfg_lines
+    """Stub de transporte live: deshabilitado en WP-02-T05.
+
+    WP-07 (WP-07-T03) deberá implementar y habilitar el transporte real mediante
+    curl.exe -K - (UTF-8 sin BOM, Expect suprimido, sin redirecciones) bajo proceso
+    autorizado y verificación previa de cuotas/Spend Cap.
+    """
+    _ = (url, payload, token)
     raise LiveInferenceNotAuthorizedError(
-        "El transporte live de curl solo se habilita en campañas autorizadas WP-07-T03"
+        "El transporte live está deshabilitado en WP-02-T05; WP-07-T03 debe habilitarlo mediante proceso autorizado"
     )
 
 
@@ -253,6 +241,7 @@ class GeminiClient:
         prompt_sha = sha256_text(prompt)
         now = datetime.now(timezone.utc)
 
+        is_mock = self._transport is not None
         token = ""
         if self._token_provider is not None:
             try:
@@ -267,8 +256,9 @@ class GeminiClient:
                         timestamp_utc=now,
                         attempt_index=attempt_index,
                         status="ERROR",
-                        api_invocation_made=True,
+                        api_invocation_made=not is_mock,
                     ),
+                    is_mock_or_fixture=is_mock,
                     error_state=GeminiErrorState.ERROR_AUTH,
                     error_detail=redact_secrets(str(exc)),
                 )
@@ -276,6 +266,8 @@ class GeminiClient:
         transport = self._transport or curl_stdin_transport
         try:
             resp = transport(url, payload, token)
+        except LiveInferenceNotAuthorizedError:
+            raise
         except Exception as exc:
             return GeminiClientOutput(
                 record=GenerationRecord(
@@ -288,6 +280,7 @@ class GeminiClient:
                     status="ERROR",
                     api_invocation_made=True,
                 ),
+                is_mock_or_fixture=is_mock,
                 error_state=GeminiErrorState.ERROR_TRANSPORTE,
                 error_detail=redact_secrets(str(exc), token),
             )
@@ -304,6 +297,7 @@ class GeminiClient:
                     status="ERROR",
                     api_invocation_made=True,
                 ),
+                is_mock_or_fixture=is_mock,
                 error_state=GeminiErrorState.ERROR_HTTP,
                 http_status=resp.http_status,
                 error_detail=f"HTTP {resp.http_status}",
@@ -323,6 +317,7 @@ class GeminiClient:
                     status="ERROR",
                     api_invocation_made=True,
                 ),
+                is_mock_or_fixture=is_mock,
                 error_state=GeminiErrorState.ERROR_RESPUESTA_INVALIDA,
                 http_status=resp.http_status,
                 error_detail=str(exc),
@@ -338,10 +333,11 @@ class GeminiClient:
             timestamp_utc=now,
             attempt_index=attempt_index,
             status="EXITO",
-            api_invocation_made=True,
+            api_invocation_made=not is_mock,
         )
         return GeminiClientOutput(
             record=record,
+            is_mock_or_fixture=is_mock,
             error_state=GeminiErrorState.NONE,
             generated_text=text,
             finish_reason=finish_reason,
