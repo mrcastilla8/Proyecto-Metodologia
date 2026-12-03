@@ -217,8 +217,8 @@
         "PRE-03",
         "PRE-05"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "PRE-03",
@@ -245,8 +245,8 @@
       "dependencies": [
         "WP-01-T01"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-01-T01"
@@ -272,8 +272,8 @@
       "dependencies": [
         "WP-01-T02"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-01-T02"
@@ -300,8 +300,8 @@
         "WP-01-T03",
         "WP-01-T01"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-01-T03",
@@ -328,8 +328,8 @@
       "dependencies": [
         "WP-01-T04"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-01-T04"
@@ -355,8 +355,8 @@
       "dependencies": [
         "WP-01-T05"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-01-T05"
@@ -382,8 +382,8 @@
       "dependencies": [
         "WP-01-T06"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-01-T06"
@@ -410,8 +410,8 @@
         "WP-01-T07",
         "WP-01-T04"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "VALIDADO_TECNICAMENTE",
+      "technical_review": "APROBADA",
       "methodological_review": "PENDIENTE",
       "inputs_required": [
         "WP-01-T07",

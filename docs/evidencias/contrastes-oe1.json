@@ -1,0 +1,272 @@
+{
+  "schema_version": "2.0",
+  "benchmark_commit": "993a3139da932e144d588f7b775d092827fc89c8",
+  "gt_rows_published": false,
+  "contrasts": [
+    {
+      "schema_version": "2.0",
+      "task_id": "case_001",
+      "reference_id": "c0_case_001_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "2d6e40eef8d2453d890e0cc85f71f4689925b5fa1d638c9a18d7d505bd4cda1d",
+      "c0_implementation_sha256": "14cd7bff74c526b91edacc6d40f2e4c249eb398b883eb7524e44ce240969af9f",
+      "reference_files_sha256": {
+        "query_full.md": "98cdffb8a06f3149589e63608395b8e28995c7024e2546a41f0f7067d0fb79d0",
+        "gt_output_csv": "3072ddfc016fe19e232161268e846cf2bc253caf1ac169ab0bb345668b92fd53",
+        "input_01.csv": "a0fac2b11f1249c9654055d98047d806d27d6261b3fd4dd771f2c4992d98dade"
+      },
+      "contrast_status": "DISCORDANCIA_DOCUMENTADA",
+      "comparison_result": {
+        "equivalent": false,
+        "structural_valid": true,
+        "mismatch_kind": "ORDER_MISMATCH"
+      },
+      "discrepancy_type": "ORDER_MISMATCH",
+      "witness_description": "ORDER_MISMATCH: rows_c0=48, rows_gt=48; detalle=orden de filas inválido en fila 0 (permutación prohibida por order_by=['Date', 'Dealership'])",
+      "policy_used": {
+        "order_sensitive": true,
+        "order_by": [
+          "Date",
+          "Dealership"
+        ],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": [
+        "Alternativa A: ordenar cronológicamente (año, mes, Dealership).",
+        "Alternativa B: ordenar lexicográficamente por DD/MM/YYYY (C0 v1.0.0 literal).",
+        "Alternativa C: comparar contenido sin exigir orden contra GT."
+      ]
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_002",
+      "reference_id": "c0_case_002_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "56d8bb3a686352ab4501e4c229dfd58726305802b0f3b3b279d11d1d5442ded5",
+      "c0_implementation_sha256": "eee482aa88ab221b1918c71c0cd5c64c224bfe7f8f30298fac5d06dfffee1c05",
+      "reference_files_sha256": {
+        "query_full.md": "e1e875b11ffd5eb0fb54f9a7568794dc728ed10b9175bb5cd5ec3dd720882053",
+        "gt_output_csv": "fbbaea87f0785457796d325257952b8290e13a7876b8e4c125dca01f55646712",
+        "input_01.csv": "a250c17c09744c5d7ff05de5afff325b7979a9bcf2e01ce2b70c17757047421f",
+        "input_02.csv": "f751e676020573a6bd211ac191dbb2496f9608a953887349382800f738cd82e7"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 14 filas equivalentes con GT.",
+      "policy_used": {
+        "order_sensitive": false,
+        "order_by": [],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_003",
+      "reference_id": "c0_case_003_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "fda627afbfcb90ee3336bcea513d0c50e85e79a36479799911027f58b6e3f04d",
+      "c0_implementation_sha256": "9675820bedd6f935626ac7cc3c3a87bbe615454a392fad4ab7da9ed994abc6b3",
+      "reference_files_sha256": {
+        "query_full.md": "49aba3043f9e33d951c5be2166854c29993ad9c11d362baf6e7bca96b83d6565",
+        "gt_output_csv": "1e8318806191b005ee4e8fe4261fe6684ad9c21435ba38c296e51e8a08159861",
+        "input_01.csv": "5dedd1a4aa98ee831b62cb186f000d03d3c462e0e7cd04898a18a35ca2a182b1",
+        "input_02.csv": "aa15ce0f8fc8e75a8dc3cec3e889d862d50f82e292cf24d8e080fb720e48d82b"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 54 filas equivalentes con GT.",
+      "policy_used": {
+        "order_sensitive": true,
+        "order_by": [
+          "Payment Date",
+          "Name"
+        ],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_009",
+      "reference_id": "c0_case_009_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "29ba69b5b00b370507b336b2552628a7cf05fb90ddb96b91ffd7abb8d8b861fb",
+      "c0_implementation_sha256": "a69a916640e282f73ac3f7cd48abdc1b698acde3ae8469f3342f38eb8add2fdb",
+      "reference_files_sha256": {
+        "query_full.md": "981e06c319c66518e5e80c47ff2fb7285879e87693d8aa960f7d064cbe2d42c5",
+        "gt_output_csv": "3a188984919c9224414f99b5bd8980019f2765359da31c8fda9d79fe6d11aa3c",
+        "input_01.csv": "bf98319f9007a8f34c7c415460e8feffa5d5fe83b132134cac9338bf554a9e6f",
+        "input_02.csv": "7b0268f00c83a53078446df75b4a0ebf58ecf2cc1f007e2dabf29d6262fc078b"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 65 filas equivalentes con GT.",
+      "policy_used": {
+        "order_sensitive": false,
+        "order_by": [],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_014",
+      "reference_id": "c0_case_014_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "f4213cc57b572c0caab9a38175a930aa9cd3efd0ebe2ed36436890f6ae11eb2e",
+      "c0_implementation_sha256": "e73b2d6da8b12b032095c4a36003a9778332d39810dbe892b3b9372153efc210",
+      "reference_files_sha256": {
+        "query_full.md": "292e148985b341f70aa2961ecb3be711cea092c391680aff302fddb0c50d3ae9",
+        "gt_output_csv": "be69c688c62fe0f428909d240cd9da62befddff75b8f8d2aad4ecbf56c027301",
+        "input_01.csv": "c89baeb634a9a8c038cacbebfb878a4238ed59769ccc0d60596019e4dd9f6444"
+      },
+      "contrast_status": "DISCORDANCIA_DOCUMENTADA",
+      "comparison_result": {
+        "equivalent": false,
+        "structural_valid": true,
+        "mismatch_kind": "VALUE_MISMATCH"
+      },
+      "discrepancy_type": "VALUE_MISMATCH",
+      "witness_description": "VALUE_MISMATCH: rows_c0=20278, rows_gt=20278; detalle=fila esperada 39 sin equivalente dentro de tolerancia",
+      "policy_used": {
+        "order_sensitive": false,
+        "order_by": [],
+        "preserve_duplicates": true,
+        "default_float_atol": 1e-06,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": [
+        "Alternativa A: mantener round() half-to-even de Python y tolerancia 1e-6 (marca discrepancia en TicketID=100188).",
+        "Alternativa B: fijar redondeo ROUND_HALF_UP en C0 v1.1.0.",
+        "Alternativa C: autorizar tolerancia atol=0.01 para Total Excess y Variance."
+      ]
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_019",
+      "reference_id": "c0_case_019_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "250120f3cf1e64a5f3e6d49fb367e4df3b593ca6037426426fda2d844b256caf",
+      "c0_implementation_sha256": "b7270673166eca9981f962ad5ff7b9d64f153cd5fa351ad7e841e9d642125fa6",
+      "reference_files_sha256": {
+        "query_full.md": "0cf4700b3ca90a4b0ca1d7608fcb845a1834c2a20a75b62a45c065965cce53b1",
+        "gt_output_csv": "2bdd78e2c57fcee0f0b67e42aa417b831a857e0599c8dae74912ea6ae29b11d2",
+        "input_01.csv": "e437888f26c5a64991801961a4db283bcc6fcbf1359a002777a5911213db852f"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 2 filas equivalentes con GT.",
+      "policy_used": {
+        "order_sensitive": true,
+        "order_by": [
+          "Team Avg Gap in Mins",
+          "Team"
+        ],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_022",
+      "reference_id": "c0_case_022_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "4da1e523ba082c71d7d5cd3b0035016b853afb8adbde6018f50214fbbc1952cd",
+      "c0_implementation_sha256": "05c700fd8335f32a8995377b37ea2b9c42d32e45dc8302de9c54b948f8f01ee3",
+      "reference_files_sha256": {
+        "query_full.md": "ba756d805912820fe9c82dc217ebc402323207e6cdccbca4b4f371481e2f09e6",
+        "gt_output_csv": "12ceaadb373b25057a20d2b5095e75e778b6d12768cdab5327fa5c350271d072",
+        "input_01.csv": "aef0b781945e6548832d813abab88d9634e71e7ee9b9bd3ecefae284ceeb5158"
+      },
+      "contrast_status": "DISCORDANCIA_DOCUMENTADA",
+      "comparison_result": {
+        "equivalent": false,
+        "structural_valid": true,
+        "mismatch_kind": "ORDER_MISMATCH"
+      },
+      "discrepancy_type": "ORDER_MISMATCH",
+      "witness_description": "ORDER_MISMATCH: rows_c0=365, rows_gt=365; detalle=orden de filas inválido en fila 0 (permutación prohibida por order_by=['Date'])",
+      "policy_used": {
+        "order_sensitive": true,
+        "order_by": [
+          "Date"
+        ],
+        "preserve_duplicates": true,
+        "default_float_atol": 1e-06,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": [
+        "Alternativa A: validar cálculo cronológico de ventana y comparar filas por contenido/fecha (order_sensitive=False para contraste GT).",
+        "Alternativa B: mantener order_sensitive=True contra C0 y marcar GT como discordante en orden."
+      ]
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_032",
+      "reference_id": "c0_case_032_v1.0.0",
+      "reference_version": "1.0.0",
+      "contract_sha256": "068c2b3d832588a06e6731f880e554d773e90f9d3b653bd21a7e238ebe3459df",
+      "c0_implementation_sha256": "826511910a795e7f54463b4c073f7a5ee50974afe4ab3c3b827be2d1d0f21621",
+      "reference_files_sha256": {
+        "query_full.md": "4c837826879d3e02c2ef7e45936e5558e8552d50786e77a989b77ac72e68fabb",
+        "gt_output_csv": "b61e32ce80050b769463136de0185b63fe000e6308223e7bbc7736cf56efcb4a",
+        "input_01.csv": "546257186e0d5fac85cffa18cea04e67af739d9b0fc0b9da9ce04457e395afc0"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 12 filas equivalentes con GT.",
+      "policy_used": {
+        "order_sensitive": false,
+        "order_by": [],
+        "preserve_duplicates": true,
+        "default_float_atol": 0.0,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
+    }
+  ]
+}
