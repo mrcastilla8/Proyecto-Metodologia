@@ -166,4 +166,52 @@ def test_c0_case_014_case_019_case_022_and_contrast_report():
         spec,
     )
     assert report.contrast_status == "DISCORDANCIA_DOCUMENTADA"
+    assert report.schema_version == "2.0"
+    assert len(report.contract_sha256) == 64
+    assert len(report.c0_implementation_sha256) == 64
+    assert report.discrepancy_type == "ORDER_MISMATCH"
+    assert report.policy_used["order_sensitive"] is True
     assert get_reference_metadata("case_022").reference_id == "c0_case_022_v1.0.0"
+
+
+def test_c0_case_001_lexicographical_vs_chronological_date_order():
+    """Demuestra la diferencia entre orden lexicográfico DD/MM/YYYY (C0 v1.0.0) y orden cronológico."""
+    inputs = {
+        "input_01.csv": TabularData(
+            columns=("When Sold Year", "When Sold Month", "Dealership", "Red Cars", "Silver Cars", "Black Cars", "Blue Cars"),
+            rows=(
+                {"When Sold Year": 2018, "When Sold Month": 10, "Dealership": "A", "Red Cars": 1, "Silver Cars": 0, "Black Cars": 0, "Blue Cars": 0},
+                {"When Sold Year": 2019, "When Sold Month": 1, "Dealership": "A", "Red Cars": 2, "Silver Cars": 0, "Black Cars": 0, "Blue Cars": 0},
+                {"When Sold Year": 2019, "When Sold Month": 2, "Dealership": "A", "Red Cars": 3, "Silver Cars": 0, "Black Cars": 0, "Blue Cars": 0},
+            ),
+        )
+    }
+    out = run_reference("case_001", inputs)
+    dates_out = [r["Date"] for r in out.rows]
+    # C0 v1.0.0 sigue literalmente la secuencia textual DD/MM/YYYY -> orden lexicográfico
+    assert dates_out == ["01/01/2019", "01/02/2019", "01/10/2018"]
+    # El orden cronológico sería ["01/10/2018", "01/01/2019", "01/02/2019"]
+    assert dates_out != ["01/10/2018", "01/01/2019", "01/02/2019"]
+
+
+def test_contrastes_oe1_artifact_is_structured_and_excludes_raw_gt_rows():
+    import json
+    from pathlib import Path
+
+    payload = json.loads(Path("docs/evidencias/contrastes-oe1.json").read_text(encoding="utf-8"))
+    assert payload["schema_version"] == "2.0"
+    assert payload["gt_rows_published"] is False
+    contrasts = {c["task_id"]: c for c in payload["contrasts"]}
+    assert set(contrasts.keys()) == {
+        "case_001", "case_002", "case_003", "case_009",
+        "case_014", "case_019", "case_022", "case_032",
+    }
+    assert contrasts["case_001"]["discrepancy_type"] == "ORDER_MISMATCH"
+    assert contrasts["case_014"]["discrepancy_type"] == "VALUE_MISMATCH"
+    assert contrasts["case_022"]["discrepancy_type"] == "ORDER_MISMATCH"
+    for c in contrasts.values():
+        assert len(c["contract_sha256"]) == 64
+        assert len(c["c0_implementation_sha256"]) == 64
+        assert "gt_output_csv" in c["reference_files_sha256"]
+        assert "policy_used" in c
+        assert "witness_description" in c

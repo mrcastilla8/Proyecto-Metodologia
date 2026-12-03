@@ -46,7 +46,10 @@ Construir un campo `Date` mensual (`DD/MM/YYYY` con día `01`), calcular `Total 
 
 ## Casos frontera y ambigüedades detectadas
 
-- **Ambigüedad 1 (ordenamiento de `Date`):** La especificación indica *"ordered by `Date` ascending, then `Dealership` ascending"* después de formatear `Date` como `DD/MM/YYYY`. Si existen múltiples años o meses, ordenar lexicográficamente por `"DD/MM/YYYY"` difiere de ordenar cronológicamente (p.ej. `"01/02/2019"` vs `"01/10/2018"`). Se debe contrastar contra el GT en `WP-01-T04` y registrar cualquier discordancia bajo `WP-01-T07` sin asumir arbitrariamente.
+- **Ambigüedad 1 (ordenamiento de `Date`):** La especificación indica *"Format the resulting date as a string in `DD/MM/YYYY`... Write the output rows ordered by `Date` ascending, then `Dealership` ascending"*. Con múltiples meses o años, el orden lexicográfico sobre la cadena `"DD/MM/YYYY"` (`"01/01/2019" < "01/10/2018"`) difiere del orden cronológico (`"01/10/2018" < "01/01/2019"`). Además, el contraste contra GT mostró que GT conserva el orden original de entrada (`01/10/2018` en fila 0). Alternativas abiertas para decisión humana (`WP-01-T08`):
+  - **Alternativa A:** ordenar cronológicamente por `(Year, Month, Dealership)`.
+  - **Alternativa B:** mantener orden lexicográfico literal por cadena `"DD/MM/YYYY"` (actual `C0 v1.0.0`).
+  - **Alternativa C:** comparar contenido como multiconjunto (`order_sensitive=False`) frente a GT sin exigir orden de filas.
 - **Frontera:** Meses de 1 dígito (`1..9`) requieren relleno con cero (`01`..`09`).
 
 ## Evidencia de interpretación

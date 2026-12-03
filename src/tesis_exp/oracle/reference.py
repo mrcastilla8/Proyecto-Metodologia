@@ -42,12 +42,19 @@ class ReferenceImplementation(BaseModel):
 class ContrastReport(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: str = "1.0"
+    schema_version: str = "2.0"
     task_id: str
     reference_id: str
     reference_version: str
+    contract_sha256: str = Field(min_length=64, max_length=64)
+    c0_implementation_sha256: str = Field(min_length=64, max_length=64)
+    reference_files_sha256: dict[str, str] = Field(default_factory=dict)
     contrast_status: Literal["CONFORME_CON_GT", "DISCORDANCIA_DOCUMENTADA"]
+    discrepancy_type: str
     comparison: ComparisonResult
+    witness_description: str
+    policy_used: dict[str, Any] = Field(default_factory=dict)
+    alternatives_for_review: list[str] = Field(default_factory=list)
     notes: list[str] = Field(default_factory=list)
 
 
@@ -71,7 +78,10 @@ def _to_int(val: Any, field_name: str) -> int:
     try:
         return int(s)
     except ValueError:
-        f = float(s)
+        try:
+            f = float(s)
+        except ValueError as exc:
+            raise ReferenceDomainError(f"valor no entero en {field_name!r}: {val!r}") from exc
         if f.is_integer():
             return int(f)
         raise ReferenceDomainError(f"valor no entero en {field_name!r}: {val!r}") from None
@@ -135,7 +145,11 @@ def ref_case_001(inputs: dict[str, TabularData]) -> TabularData:
         bucket[3] += black
         bucket[4] += blue
 
-    # Orden por Date ascendente (string DD/MM/YYYY según especificación) y Dealership ascendente
+    # Orden literal por cadena Date ("DD/MM/YYYY") y Dealership ascendente según
+    # secuencia textual de query_full.md (formatear Date antes de ordenar).
+    # Nota de auditoría: en datasets multimés/multiaño, el orden lexicográfico
+    # ("01/01/2019" < "01/10/2018") difiere del cronológico; la alternativa
+    # cronológica queda documentada en docs/task-contracts/case_001.md para decisión humana.
     out_rows = []
     for (date_str, dealership), (total, red, silver, black, blue) in sorted(
         agg.items(), key=lambda kv: (kv[0][0], kv[0][1])
@@ -155,6 +169,13 @@ def ref_case_001(inputs: dict[str, TabularData]) -> TabularData:
 
 def ref_case_002(inputs: dict[str, TabularData]) -> TabularData:
     """Referencia C0 independiente para case_002."""
+    if not inputs:
+        raise ReferenceDomainError("case_002 requiere al menos una tabla de entrada")
+    required_cols = {"City", "Metric", "Measure", "Value", "Date"}
+    for fname, tbl in inputs.items():
+        missing_cols = required_cols - set(tbl.columns)
+        if missing_cols:
+            raise ReferenceDomainError(f"{fname}: faltan columnas requeridas {sorted(missing_cols)}")
     target_metrics = (
         "Wind Speed - mph",
         "Max Temperature - Celsius",
@@ -487,6 +508,10 @@ def contrast_reference_with_gt(
     inputs: dict[str, TabularData],
     gt_table: TabularData,
     spec: FunctionalTaskSpec,
+    *,
+    contract_sha256: str | None = None,
+    reference_files_sha256: dict[str, str] | None = None,
+    alternatives_for_review: list[str] | None = None,
 ) -> ContrastReport:
     """Contrasta la referencia C0 ya fijada contra GT en el espacio de referencia."""
     meta = get_reference_metadata(task_id)
@@ -495,11 +520,37 @@ def contrast_reference_with_gt(
     status: Literal["CONFORME_CON_GT", "DISCORDANCIA_DOCUMENTADA"] = (
         "CONFORME_CON_GT" if comp.equivalent else "DISCORDANCIA_DOCUMENTADA"
     )
+    resolved_contract_sha = contract_sha256 or hashlib.sha256(
+        spec.model_dump_json().encode("utf-8")
+    ).hexdigest()
+    discrepancy_type = "NONE" if comp.equivalent else comp.mismatch_kind.value
+    if comp.equivalent:
+        witness_desc = f"Sin discrepancia: {len(c0_out.rows)} filas equivalentes con GT."
+    else:
+        witness_desc = (
+            f"{comp.mismatch_kind.value}: rows_c0={len(c0_out.rows)}, "
+            f"rows_gt={len(gt_table.rows)}; detalle={'; '.join(comp.details)}"
+        )
+    policy_used = {
+        "order_sensitive": spec.equivalence.order_sensitive,
+        "order_by": list(spec.equivalence.order_by),
+        "preserve_duplicates": spec.equivalence.preserve_duplicates,
+        "default_float_atol": spec.equivalence.default_float_atol,
+        "default_float_rtol": spec.equivalence.default_float_rtol,
+        "column_tolerances": dict(spec.equivalence.column_tolerances),
+    }
     return ContrastReport(
         task_id=task_id,
         reference_id=meta.reference_id,
         reference_version=meta.version,
+        contract_sha256=resolved_contract_sha,
+        c0_implementation_sha256=meta.implementation_sha256,
+        reference_files_sha256=reference_files_sha256 or {},
         contrast_status=status,
+        discrepancy_type=discrepancy_type,
         comparison=comp,
+        witness_description=witness_desc,
+        policy_used=policy_used,
+        alternatives_for_review=alternatives_for_review or [],
         notes=comp.details,
     )
