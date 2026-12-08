@@ -3,7 +3,8 @@
 - **Identificador PrepBench:** `case_014`
 - **Versión y commit fuente:** PrepBench `v0.1.0` (`993a3139da932e144d588f7b775d092827fc89c8`), modo `clarified`
 - **Hash de `query_full.md`:** `292e148985b341f70aa2961ecb3be711cea092c391680aff302fddb0c50d3ae9`
-- **Estado de revisión humana:** `PENDIENTE`
+- **Versión del contrato:** `1.1.0` *(preserva `1.0.0` en historial y referencia `c0_case_014_v1.0.0`)*
+- **Estado de revisión humana:** `RESTRINGIDO` (`mrcastilla8`, `2026-12-08`: adoptada semántica de redondeo pandas/NumPy en `C0 v1.1.0`, preservando `v1.0.0`; rechazado `atol=0.01` arbitrario)
 
 ## Entradas y esquemas
 
@@ -36,7 +37,7 @@
 ## Casos frontera y ambigüedades detectadas
 
 - Tickets con `Type` distinto de `Drink`/`Main`/`Snack` (si existieran) no entran en la suma de `Total Ticket Price` según la fórmula literal.
-- Redondeo de punto flotante (`round(..., 2)` vs `Decimal` half-up) en `.xx5`.
+- Redondeo de punto flotante: en `v1.1.0` se fija redondeo IEEE-754 binary64 escalado (`round(excess_sum * 100.0) / 100.0`), equivalente a la semántica de `pandas.Series.round(2)` / `numpy.round(..., 2)` sobre `float64`, en lugar de `round(excess_sum, 2)` decimal exacto de Python (`v1.0.0`) o `ROUND_HALF_UP`.
 
 ## Evidencia de interpretación
 

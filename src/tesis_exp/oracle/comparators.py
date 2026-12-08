@@ -389,14 +389,40 @@ def compare_tables(
             },
         )
 
-    # Con tolerancias numéricas: emparejamiento determinista fila a fila
-    unmatched = list(actual.rows)
+    # Con tolerancias numéricas: agrupar por columnas exactas (sin tolerancia) para evitar O(N^2)
+    def _is_tolerant_col(col: str) -> bool:
+        cs = col_map.get(col)
+        if cs is not None:
+            if cs.dtype == ColumnDType.INT:
+                atol = cs.float_atol if cs.float_atol is not None else policy.column_tolerances.get(col, 0.0)
+                rtol = cs.float_rtol if cs.float_rtol is not None else 0.0
+                return atol > 0.0 or rtol > 0.0
+            if cs.dtype != ColumnDType.FLOAT:
+                return False
+            atol = cs.float_atol if cs.float_atol is not None else policy.column_tolerances.get(col, policy.default_float_atol)
+            rtol = cs.float_rtol if cs.float_rtol is not None else policy.default_float_rtol
+            return atol > 0.0 or rtol > 0.0
+        atol = policy.column_tolerances.get(col, policy.default_float_atol)
+        rtol = policy.default_float_rtol
+        return atol > 0.0 or rtol > 0.0
+
+    exact_cols = tuple(c for c in required_cols if not _is_tolerant_col(c))
+    # Nota: si un valor en columna tolerante es NA/bool, _rows_equal exige igualdad exacta igual;
+    # el bucket por exact_cols es un superconjunto seguro de coincidencias posibles.
+    buckets: dict[tuple[Any, ...], list[dict[str, Any]]] = {}
+    for r_act in actual.rows:
+        key = tuple(_canonical_cell(r_act.get(c), col_map.get(c), policy) for c in exact_cols)
+        buckets.setdefault(key, []).append(r_act)
+
     for exp_idx, r_exp in enumerate(expected.rows):
+        key = tuple(_canonical_cell(r_exp.get(c), col_map.get(c), policy) for c in exact_cols)
+        candidates = buckets.get(key)
         match_pos = None
-        for idx, r_act in enumerate(unmatched):
-            if _rows_equal(r_act, r_exp, required_cols, col_map, policy):
-                match_pos = idx
-                break
+        if candidates:
+            for idx, r_act in enumerate(candidates):
+                if _rows_equal(r_act, r_exp, required_cols, col_map, policy):
+                    match_pos = idx
+                    break
         if match_pos is None:
             return ComparisonResult(
                 equivalent=False,
@@ -405,13 +431,49 @@ def compare_tables(
                 details=[f"fila esperada {exp_idx} sin equivalente dentro de tolerancia"],
                 first_witness={"expected_row_index": exp_idx, "expected": r_exp},
             )
-        unmatched.pop(match_pos)
+        candidates.pop(match_pos)
 
     return ComparisonResult(
         equivalent=True,
         structural_valid=True,
         mismatch_kind=MismatchKind.NONE,
         details=["equivalencia de multiconjunto dentro de tolerancia verificada"],
+    )
+
+
+class ContentAndOrderComparison(BaseModel):
+    """Resultado separado de contenido (multiconjunto) y orden para casos con orden disputado."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    structural_valid: bool
+    content_equivalent: bool
+    order_equivalent: bool | None
+    content_result: ComparisonResult
+    order_result: ComparisonResult
+
+
+def compare_content_and_order(
+    actual_obj: Any,
+    expected_obj: Any,
+    spec: FunctionalTaskSpec,
+) -> ContentAndOrderComparison:
+    """Evalúa contenido y orden por separado sin ocultar discrepancias de orden bajo order_sensitive=False."""
+    content_policy = spec.equivalence.model_copy(update={"order_sensitive": False, "order_by": []})
+    content_res = compare_tables(
+        actual_obj,
+        expected_obj,
+        policy=content_policy,
+        output_columns=spec.output_columns,
+    )
+    order_res = compare_against_spec(actual_obj, expected_obj, spec)
+    order_eq: bool | None = order_res.equivalent if spec.equivalence.order_sensitive else None
+    return ContentAndOrderComparison(
+        structural_valid=content_res.structural_valid and order_res.structural_valid,
+        content_equivalent=content_res.equivalent,
+        order_equivalent=order_eq,
+        content_result=content_res,
+        order_result=order_res,
     )
 
 

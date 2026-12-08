@@ -267,6 +267,36 @@
         "column_tolerances": {}
       },
       "alternatives_for_review": []
+    },
+    {
+      "schema_version": "2.0",
+      "task_id": "case_014",
+      "reference_id": "c0_case_014_v1.1.0",
+      "reference_version": "1.1.0",
+      "contract_sha256": "dba9dbc6b690b3a354d0d3b561c2d79a504bf457e6a1d82d4a6cc65ae703b9f2",
+      "c0_implementation_sha256": "5e8172519fb7a6c815ac4f2b84dbb3a617c442d4bec8b0f51d1910b3e644cd2d",
+      "reference_files_sha256": {
+        "query_full.md": "292e148985b341f70aa2961ecb3be711cea092c391680aff302fddb0c50d3ae9",
+        "gt_output_csv": "be69c688c62fe0f428909d240cd9da62befddff75b8f8d2aad4ecbf56c027301",
+        "input_01.csv": "c89baeb634a9a8c038cacbebfb878a4238ed59769ccc0d60596019e4dd9f6444"
+      },
+      "contrast_status": "CONFORME_CON_GT",
+      "comparison_result": {
+        "equivalent": true,
+        "structural_valid": true,
+        "mismatch_kind": "NONE"
+      },
+      "discrepancy_type": "NONE",
+      "witness_description": "Sin discrepancia: 20278 filas equivalentes con GT usando redondeo binary64 escalado (semántica pandas/NumPy). Contraste comparativo reproducido sobre 20278 tickets: C0 v1.0.0=98 discrepancias, C0 v1.1.0 (binary64/pandas-NumPy)=0 discrepancias, ROUND_HALF_UP=444 discrepancias.",
+      "policy_used": {
+        "order_sensitive": false,
+        "order_by": [],
+        "preserve_duplicates": true,
+        "default_float_atol": 1e-06,
+        "default_float_rtol": 0.0,
+        "column_tolerances": {}
+      },
+      "alternatives_for_review": []
     }
   ]
 }

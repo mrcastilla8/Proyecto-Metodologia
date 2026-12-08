@@ -20,7 +20,12 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from tesis_exp.contracts.models import ReviewState
 from tesis_exp.contracts.task_spec import FunctionalTaskSpec
-from tesis_exp.oracle.comparators import ComparisonResult, TabularData, compare_against_spec, is_na
+from tesis_exp.oracle.comparators import (
+    ComparisonResult,
+    TabularData,
+    compare_content_and_order,
+    is_na,
+)
 
 
 class ReferenceDomainError(ValueError):
@@ -52,6 +57,8 @@ class ContrastReport(BaseModel):
     contrast_status: Literal["CONFORME_CON_GT", "DISCORDANCIA_DOCUMENTADA"]
     discrepancy_type: str
     comparison: ComparisonResult
+    content_comparison: ComparisonResult | None = None
+    order_comparison: ComparisonResult | None = None
     witness_description: str
     policy_used: dict[str, Any] = Field(default_factory=dict)
     alternatives_for_review: list[str] = Field(default_factory=list)
@@ -311,7 +318,16 @@ def ref_case_009(inputs: dict[str, TabularData]) -> TabularData:
 
 
 def ref_case_014(inputs: dict[str, TabularData]) -> TabularData:
-    """Referencia C0 independiente para case_014."""
+    """Referencia C0 v1.0.0 para case_014 (round() decimal exacto de Python sobre float)."""
+    return _run_case_014(inputs, binary64_scaled_round=False)
+
+
+def ref_case_014_v1_1_0(inputs: dict[str, TabularData]) -> TabularData:
+    """Referencia C0 v1.1.0 para case_014 (redondeo IEEE-754 binary64 escalado, semántica pandas/NumPy)."""
+    return _run_case_014(inputs, binary64_scaled_round=True)
+
+
+def _run_case_014(inputs: dict[str, TabularData], *, binary64_scaled_round: bool) -> TabularData:
     tbl = inputs["input_01.csv"]
     target_types = ("Drink", "Main", "Snack")
     # (TicketID, MemberID) -> {Type: [count, sum_price]}
@@ -343,7 +359,12 @@ def ref_case_014(inputs: dict[str, TabularData]) -> TabularData:
             cnt, s_price = by_type[t]
             avg = (s_price / cnt) if cnt > 0 else 0.0
             excess_sum += (cnt - n_deals) * avg
-        total_excess = round(excess_sum, 2)
+        if binary64_scaled_round:
+            # Semántica pandas/NumPy (np.round(..., 2)): escala en binary64 (x * 100.0),
+            # redondea al entero par más cercano y reescala (/ 100.0).
+            total_excess = round(excess_sum * 100.0) / 100.0
+        else:
+            total_excess = round(excess_sum, 2)
         variance = total_ticket_price - (total_deal_earnings + total_excess)
         out_rows.append({
             "Total Ticket Price": total_ticket_price,
@@ -474,32 +495,59 @@ REFERENCE_FUNCTIONS: dict[str, tuple[str, Callable[[dict[str, TabularData]], Tab
     "case_002": ("1.0.0", ref_case_002),
     "case_003": ("1.0.0", ref_case_003),
     "case_009": ("1.0.0", ref_case_009),
-    "case_014": ("1.0.0", ref_case_014),
+    "case_014": ("1.1.0", ref_case_014_v1_1_0),
     "case_019": ("1.0.0", ref_case_019),
     "case_022": ("1.0.0", ref_case_022),
     "case_032": ("1.0.0", ref_case_032),
 }
 
+REFERENCE_VERSIONS: dict[str, dict[str, Callable[[dict[str, TabularData]], TabularData]]] = {
+    "case_001": {"1.0.0": ref_case_001},
+    "case_002": {"1.0.0": ref_case_002},
+    "case_003": {"1.0.0": ref_case_003},
+    "case_009": {"1.0.0": ref_case_009},
+    "case_014": {"1.0.0": ref_case_014, "1.1.0": ref_case_014_v1_1_0},
+    "case_019": {"1.0.0": ref_case_019},
+    "case_022": {"1.0.0": ref_case_022},
+    "case_032": {"1.0.0": ref_case_032},
+}
 
-def get_reference_metadata(task_id: str) -> ReferenceImplementation:
+
+def _resolve_reference(
+    task_id: str, version: str | None = None
+) -> tuple[str, Callable[[dict[str, TabularData]], TabularData]]:
     if task_id not in REFERENCE_FUNCTIONS:
         raise KeyError(f"no existe referencia C0 registrada para {task_id!r}")
-    version, fn = REFERENCE_FUNCTIONS[task_id]
+    if version is None:
+        return REFERENCE_FUNCTIONS[task_id]
+    versions = REFERENCE_VERSIONS.get(task_id, {})
+    if version not in versions:
+        raise KeyError(f"versión {version!r} no registrada para {task_id!r}")
+    return version, versions[version]
+
+
+def get_reference_metadata(task_id: str, *, version: str | None = None) -> ReferenceImplementation:
+    resolved_version, fn = _resolve_reference(task_id, version)
     import inspect
 
     src_bytes = inspect.getsource(fn).encode("utf-8")
+    if fn in (ref_case_014, ref_case_014_v1_1_0):
+        src_bytes = src_bytes + b"\n" + inspect.getsource(_run_case_014).encode("utf-8")
     return ReferenceImplementation(
-        reference_id=f"c0_{task_id}_v{version}",
+        reference_id=f"c0_{task_id}_v{resolved_version}",
         task_id=task_id,
-        version=version,
+        version=resolved_version,
         implementation_sha256=hashlib.sha256(src_bytes).hexdigest(),
     )
 
 
-def run_reference(task_id: str, inputs: dict[str, TabularData]) -> TabularData:
-    if task_id not in REFERENCE_FUNCTIONS:
-        raise KeyError(f"no existe referencia C0 registrada para {task_id!r}")
-    _, fn = REFERENCE_FUNCTIONS[task_id]
+def run_reference(
+    task_id: str,
+    inputs: dict[str, TabularData],
+    *,
+    version: str | None = None,
+) -> TabularData:
+    _, fn = _resolve_reference(task_id, version)
     return fn(inputs)
 
 
@@ -509,14 +557,16 @@ def contrast_reference_with_gt(
     gt_table: TabularData,
     spec: FunctionalTaskSpec,
     *,
+    version: str | None = None,
     contract_sha256: str | None = None,
     reference_files_sha256: dict[str, str] | None = None,
     alternatives_for_review: list[str] | None = None,
 ) -> ContrastReport:
     """Contrasta la referencia C0 ya fijada contra GT en el espacio de referencia."""
-    meta = get_reference_metadata(task_id)
-    c0_out = run_reference(task_id, inputs)
-    comp = compare_against_spec(c0_out, gt_table, spec)
+    meta = get_reference_metadata(task_id, version=version)
+    c0_out = run_reference(task_id, inputs, version=version)
+    sep = compare_content_and_order(c0_out, gt_table, spec)
+    comp = sep.order_result
     status: Literal["CONFORME_CON_GT", "DISCORDANCIA_DOCUMENTADA"] = (
         "CONFORME_CON_GT" if comp.equivalent else "DISCORDANCIA_DOCUMENTADA"
     )
@@ -549,6 +599,8 @@ def contrast_reference_with_gt(
         contrast_status=status,
         discrepancy_type=discrepancy_type,
         comparison=comp,
+        content_comparison=sep.content_result,
+        order_comparison=sep.order_result if spec.equivalence.order_sensitive else None,
         witness_description=witness_desc,
         policy_used=policy_used,
         alternatives_for_review=alternatives_for_review or [],

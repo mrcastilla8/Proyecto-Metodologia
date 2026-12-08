@@ -1,8 +1,8 @@
 # Protocolo de referencias discordantes (`WP-01-T07`)
 
-- **Versión:** `1.0.0`
+- **Versión:** `1.1.0`
 - **Gate metodológico asociado:** `V1` (Referencia independiente y resolución de discrepancias)
-- **Estado de aprobación humana:** `PENDIENTE`
+- **Estado de aprobación humana:** `RESTRINGIDO` (`mrcastilla8`, `2026-12-08` — protocolo adoptado con separación contenido/orden/redondeo e indeterminación de aspectos disputados)
 
 ## 1. Principio rector
 
@@ -36,6 +36,6 @@ Durante el contraste controlado de las 8 referencias independientes `C0` (`v1.0.
 | `case_009` | `CONFORME_CON_GT` | — | 65/65 filas equivalentes (multiconjunto) | Confirmar contrato |
 | `case_019` | `CONFORME_CON_GT` | — | 2/2 filas equivalentes con orden exacto | Confirmar contrato |
 | `case_032` | `CONFORME_CON_GT` | — | 12/12 filas equivalentes (multiconjunto) | Confirmar contrato |
-| `case_001` | `DISCORDANCIA_DOCUMENTADA` | `ORDER_MISMATCH` | 48/48 filas coinciden en contenido, pero `GT` fila 0 es `01/10/2018` (orden original) mientras `query_full.md` exige ordenar por `Date` ascendente (`01/01/2018` en `C0`). | Decidir si `order_sensitive=False` para contenido o exigir orden según `query_full.md`. |
-| `case_014` | `DISCORDANCIA_DOCUMENTADA` | `VALUE_MISMATCH` (`ROUNDING_DELTA`) | 20278/20278 filas; en `TicketID=100188`, `C0` produce `Total Excess=13.57` (half-to-even) y `GT` produce `13.58` (half-up / redondeo previo). | Decidir tolerancia `0.01` en `Total Excess`/`Variance` o fijar redondeo `ROUND_HALF_UP`. |
-| `case_022` | `DISCORDANCIA_DOCUMENTADA` | `ORDER_MISMATCH` | 365/365 filas; `GT` fila 0 es `04/01/2019` (`Moving Avg Sales` vacío) mientras `C0` ordenado cronológicamente inicia en `01/01/2019`. | Decidir si validar ventana en orden cronológico y comparar salida como multiconjunto o restringir orden. |
+| `case_001` | `DISCORDANCIA_DOCUMENTADA` | `ORDER_MISMATCH` | 48/48 filas coinciden en contenido (`content_equivalent=True`), pero `GT` fila 0 es `01/10/2018` (orden original) mientras `query_full.md` exige ordenar por `Date` ascendente (`01/01/2018` en `C0`). | **RESTRINGIDO (`2026-12-08`):** aceptar contenido/sumas de 48 filas, evaluar orden por separado, mantener abierta interpretación cronológica vs lexicográfica y no confirmar `DEF-ORD` sobre ese punto (`disputed_aspects=["order"]`). |
+| `case_014` | `v1.0.0`: `DISCORDANCIA_DOCUMENTADA`; `v1.1.0`: `CONFORME_CON_GT` | `VALUE_MISMATCH` (`ROUNDING_DELTA`) en `v1.0.0`; `NONE` en `v1.1.0` | 20278/20278 filas; `C0 v1.0.0` produce `98` discrepancias (testigo `TicketID=100188`: `13.57` vs `13.58`), `ROUND_HALF_UP` produce `444` y `C0 v1.1.0` (redondeo IEEE-754 binary64 escalado pandas/NumPy) produce `0` discrepancias. | **RESTRINGIDO (`2026-12-08`):** adoptar semántica pandas/NumPy en `C0 v1.1.0`, preservar `C0 v1.0.0` accesible/identificable y rechazar `atol=0.01` arbitrario. |
+| `case_022` | `DISCORDANCIA_DOCUMENTADA` | `ORDER_MISMATCH` | 365/365 filas coinciden en contenido (`content_equivalent=True`); `GT` fila 0 es `04/01/2019` (`Moving Avg Sales` vacío) mientras `C0` ordenado cronológicamente inicia en `01/01/2019`. | **RESTRINGIDO (`2026-12-08`):** exigir orden cronológico real para calcular ventana de 7 filas (primeras 6 nulas) y contrastar contenido y orden por separado. |

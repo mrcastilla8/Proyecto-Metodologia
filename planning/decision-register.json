@@ -87,6 +87,42 @@
       "policy": "Repositorio público publicado en https://github.com/mrcastilla8/Proyecto-Metodologia (rama main, PR #10 fusionado); permanecen pendientes la verificación de licencias, procedencia de datos PrepBench y demás controles V0.",
       "status": "PUBLICADO_CON_CONTROLES_PENDIENTES",
       "gate": "V0"
+    },
+    {
+      "id": "DEC-10",
+      "question": "Contratos y referencias C0 de los 8 candidatos OE1 (WP-01-T01, WP-01-T08)",
+      "policy": "case_002/003/009/019/032 aprobados en dominio; case_001 contenido 48 filas aprobado con orden abierto; case_014 C0 v1.1.0 con semántica pandas/NumPy preservando v1.0.0 y sin atol=0.01; case_022 ventana 7 filas en orden cronológico real y contraste separado contenido/orden.",
+      "status": "DECIDIDO_CON_RESTRICCIONES",
+      "human_approval": {
+        "decision": "RESTRINGIDO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/reviews/contratos/acta-revision-oe1.md",
+        "conditions": [
+          "case_002, 003, 009, 019 y 032 aprobados dentro de sus dominios y límites documentados",
+          "case_001: contenido de 48 filas aprobado; orden evaluado por separado sin confirmar DEF-ORD",
+          "case_014: adoptada semántica pandas/NumPy en C0 v1.1.0, preservando v1.0.0; sin atol=0.01",
+          "case_022: orden cronológico real para media móvil de 7 filas; contraste separado contenido/orden"
+        ]
+      },
+      "gate": "V1"
+    },
+    {
+      "id": "DEC-11",
+      "question": "Protocolo de referencias discordantes e independencia C0/GT (WP-01-T04, WP-01-T07)",
+      "policy": "Independencia de C0 respecto de GT, versionado y hashes, testigos C0/GT, separación contenido/orden/formato/redondeo e indeterminación de aspectos disputados; una discrepancia C0/GT nunca basta para adjudicar un defecto al SUT.",
+      "status": "DECIDIDO_CON_RESTRICCIONES",
+      "human_approval": {
+        "decision": "RESTRINGIDO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/protocols/referencias-discordantes.md",
+        "conditions": [
+          "Una discrepancia C0/GT nunca basta para adjudicar defecto al SUT",
+          "Aspectos disputados permanecen INDETERMINADO (no DEFECTO_CONFIRMADO)"
+        ]
+      },
+      "gate": "V1"
     }
   ]
 }

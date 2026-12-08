@@ -4,7 +4,7 @@
 - **Versión y commit fuente:** PrepBench `v0.1.0` (`993a3139da932e144d588f7b775d092827fc89c8`), modo `clarified`
 - **Hash de `query_full.md`:** `e1e875b11ffd5eb0fb54f9a7568794dc728ed10b9175bb5cd5ec3dd720882053`
 - **Enlace fuente (2019):** `https://preppindata.blogspot.com/2019/02/2019-week-2.html` (inferido por secuencia `case_links.txt`)
-- **Estado de revisión humana:** `PENDIENTE`
+- **Estado de revisión humana:** `APROBADO` (`mrcastilla8`, `2026-12-08`, dentro de su dominio y límites documentados)
 
 ## Entradas y esquemas
 

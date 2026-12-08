@@ -217,9 +217,9 @@
         "PRE-03",
         "PRE-05"
       ],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "PRE-03",
         "PRE-05"
@@ -230,7 +230,15 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "case_002, 003, 009, 019 y 032 aprobados dentro de sus dominios y límites documentados",
+        "case_001: contenido de 48 filas aprobado; orden evaluado por separado sin confirmar DEF-ORD",
+        "case_014: adoptada semántica pandas/NumPy en C0 v1.1.0, preservando v1.0.0; sin atol=0.01",
+        "case_022: orden cronológico real para media móvil de 7 filas; contraste separado contenido/orden"
+      ]
     },
     {
       "id": "WP-01-T02",
@@ -300,9 +308,9 @@
         "WP-01-T03",
         "WP-01-T01"
       ],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-01-T03",
         "WP-01-T01"
@@ -313,7 +321,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "case_014 v1.0.0 preservado junto a v1.1.0 (0/20278 discrepancias en v1.1.0)",
+        "case_001 y case_022 contrastados por contenido y orden por separado; sin modificar C0 para imitar GT"
+      ]
     },
     {
       "id": "WP-01-T05",
@@ -382,9 +396,9 @@
       "dependencies": [
         "WP-01-T06"
       ],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-01-T06"
       ],
@@ -394,7 +408,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "Una discrepancia C0/GT nunca basta para adjudicar defecto al SUT",
+        "Aspectos disputados permanecen INDETERMINADO (no DEFECTO_CONFIRMADO)"
+      ]
     },
     {
       "id": "WP-01-T08",
@@ -410,9 +430,9 @@
         "WP-01-T07",
         "WP-01-T04"
       ],
-      "status": "VALIDADO_TECNICAMENTE",
+      "status": "COMPLETADO",
       "technical_review": "APROBADA",
-      "methodological_review": "PENDIENTE",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-01-T07",
         "WP-01-T04"
@@ -423,7 +443,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "Revisión humana única (mrcastilla8, 2026-12-08); prohibido afirmar acuerdo interevaluador",
+        "Aprobación metodológica restringida en Bloque 1 y Bloque 2; no implica aprobación irrestricta de gates V0-V6"
+      ]
     },
     {
       "id": "WP-02-T01",
