@@ -1,6 +1,10 @@
 # Cierre técnico OE1 (`WP-01` y `WP-02`) — Con restricciones documentadas
 
-- **Estado de cierre:** `LISTO PARA INTEGRACION CON RESTRICCIONES DOCUMENTADAS` *(PR #17 y PR #18 abiertos; sin fusión a `main` hasta autorización del usuario)*
+- **Estado de cierre:** `OE1 — COMPLETADO CON RESTRICCIONES METODOLÓGICAS DOCUMENTADAS`
+- **Integración en `main`:**
+  - **PR #17 (`WP-01`):** `MERGED` — rama `trabajo/castilla/oe1-wp01-criterios-funcionales` (HEAD `2f7f2c64ec64f6ca52ad4a6671dd0533619855a9`), merge `c85bb0d32dae8145b1c1ad6b73cdde6a34bd0403`, CI `main` **SUCCESS** (`https://github.com/mrcastilla8/Proyecto-Metodologia/actions/runs/48174186886`).
+  - **PR #18 (`WP-02`):** `MERGED` — rama `trabajo/castilla/oe1-wp02-errores-silenciosos` (HEAD `a1eb3801c2a768032c349bfcf79e8c82760ab202`), merge `3e8869c1211aa8539433c01413344a366b9f43a3`, CI `main` **SUCCESS** (`https://github.com/mrcastilla8/Proyecto-Metodologia/actions/runs/48174271076`).
+  - **SHA final de `main` integrado:** `3e8869c1211aa8539433c01413344a366b9f43a3`
 - **Benchmark congelado:** PrepBench `v0.1.0` (`993a3139da932e144d588f7b775d092827fc89c8`), modo `clarified`
 - **Candidatos de desarrollo (8):** `case_001`, `case_002`, `case_003`, `case_009`, `case_014`, `case_019`, `case_022`, `case_032`
 - **Revisor humano:** `mrcastilla8` (único revisor humano; decisiones del `2026-12-08`, transcritas el `2026-12-08`)
