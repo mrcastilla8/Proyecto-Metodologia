@@ -464,9 +464,9 @@
       "dependencies": [
         "WP-01-T02"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
-      "methodological_review": "PENDIENTE",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
+      "methodological_review": "APROBADA",
       "inputs_required": [
         "WP-01-T02"
       ],
@@ -476,7 +476,9 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08"
     },
     {
       "id": "WP-02-T02",
@@ -491,8 +493,8 @@
       "dependencies": [
         "WP-02-T01"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T01"
@@ -519,9 +521,9 @@
         "WP-02-T02",
         "WP-01-T04"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
-      "methodological_review": "PENDIENTE",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-02-T02",
         "WP-01-T04"
@@ -532,7 +534,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "Banco C0 cubierto 8_of_8 con controles positivos, expectativas independientes, fronteras, negativos y hashes",
+        "universal_correctness_claimed=False; no afirma corrección universal fuera del dominio probado"
+      ]
     },
     {
       "id": "WP-02-T04",
@@ -547,8 +555,8 @@
       "dependencies": [
         "WP-02-T03"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T03"
@@ -575,8 +583,8 @@
         "PRE-04",
         "PRE-05"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "PRE-04",
@@ -604,9 +612,9 @@
         "WP-02-T05",
         "PRE-07"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
-      "methodological_review": "PENDIENTE",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-02-T05",
         "PRE-07"
@@ -617,7 +625,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "Solo política de adaptación mecánica E/S, preservación original/hashes/diff y rechazo sin EquivalenceEvidence verificable",
+        "Implementación completa del adaptador en WP-05-T03; congelamiento C2 real en WP-07-T04"
+      ]
     },
     {
       "id": "WP-02-T07",
@@ -634,9 +648,9 @@
         "WP-01-T04",
         "WP-02-T03"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
-      "methodological_review": "PENDIENTE",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
+      "methodological_review": "RESTRINGIDA",
       "inputs_required": [
         "WP-02-T02",
         "WP-01-T04",
@@ -648,7 +662,13 @@
         "prueba_positiva_y_negativa"
       ],
       "blocked_without_human_approval": true,
-      "task_spec_version": "fase6.1"
+      "task_spec_version": "fase6.1",
+      "methodological_reviewer": "mrcastilla8",
+      "methodological_decision_date": "2026-12-08",
+      "methodological_restrictions": [
+        "Vista ciega con blind_id neutral sin arm, sut_id, corpus ni filtraciones; mapeo protegido en BlindAuditMapping",
+        "Único revisor humano (mrcastilla8, 2026-12-08): prohibido afirmar acuerdo interevaluador; no inventar adjudicaciones C2"
+      ]
     },
     {
       "id": "WP-02-T08",
@@ -663,8 +683,8 @@
       "dependencies": [
         "WP-02-T07"
       ],
-      "status": "PENDIENTE",
-      "technical_review": "NO_REALIZADA",
+      "status": "COMPLETADO",
+      "technical_review": "APROBADA",
       "methodological_review": "NO_APLICA",
       "inputs_required": [
         "WP-02-T07"

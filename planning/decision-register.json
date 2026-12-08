@@ -123,6 +123,73 @@
         ]
       },
       "gate": "V1"
+    },
+    {
+      "id": "DEC-12",
+      "question": "Taxonomía multietiqueta de 10 códigos DEF-* (WP-02-T01)",
+      "policy": "Adoptar taxonomía multietiqueta de diez códigos DEF-*; unidad primaria (tarea, SUT_congelado); fallos técnicos fuera de DEF-*; defecto semántico exige ejecución válida, salida estructural admisible y testigo independiente.",
+      "status": "DECIDIDO_METODOLOGICAMENTE",
+      "human_approval": {
+        "decision": "APROBADO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/protocols/taxonomia-defectos.md",
+        "conditions": [
+          "La suma de etiquetas puede superar programas defectuosos"
+        ]
+      },
+      "gate": "V1"
+    },
+    {
+      "id": "DEC-13",
+      "question": "Ampliación del banco C0 de 3/8 a 8/8 candidatos (WP-02-T03)",
+      "policy": "Criterio de aceptación 8/8 con controles positivos, expectativas independientes, fronteras, negativos fuera de dominio y evidencia reproducible; universal_correctness_claimed=False.",
+      "status": "DECIDIDO_CON_RESTRICCIONES",
+      "human_approval": {
+        "decision": "RESTRINGIDO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/evidencias/WP-02-T03.md",
+        "conditions": [
+          "Banco C0 cubierto 8_of_8 con controles positivos, expectativas independientes, fronteras, negativos y hashes",
+          "universal_correctness_claimed=False; no afirma corrección universal fuera del dominio probado"
+        ]
+      },
+      "gate": "V2"
+    },
+    {
+      "id": "DEC-14",
+      "question": "Política de adaptación mecánica E/S y congelamiento SUT (WP-02-T06)",
+      "policy": "Aprobar política de adaptación mecánica E/S, preservación original/hashes/diff y bloqueo sin EquivalenceEvidence verificable; prohibida auto-certificación booleana.",
+      "status": "DECIDIDO_CON_RESTRICCIONES",
+      "human_approval": {
+        "decision": "RESTRINGIDO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/evidencias/WP-02-T06.md",
+        "conditions": [
+          "Solo política de adaptación mecánica E/S, preservación original/hashes/diff y rechazo sin EquivalenceEvidence verificable",
+          "Implementación completa del adaptador en WP-05-T03; congelamiento C2 real en WP-07-T04"
+        ]
+      },
+      "gate": "V0"
+    },
+    {
+      "id": "DEC-15",
+      "question": "Adjudicación independiente y ciega con único revisor humano (WP-02-T07)",
+      "policy": "Vista ciega neutral sin brazo, sut_id, corpus ni filtraciones indirectas; mapeo protegido en plano de auditoría; único revisor humano.",
+      "status": "DECIDIDO_CON_RESTRICCIONES",
+      "human_approval": {
+        "decision": "RESTRINGIDO",
+        "reviewer_id": "mrcastilla8",
+        "decision_date": "2026-12-08",
+        "evidence_doc": "docs/evidencias/WP-02-T07.md",
+        "conditions": [
+          "Vista ciega con blind_id neutral sin arm, sut_id, corpus ni filtraciones; mapeo protegido en BlindAuditMapping",
+          "Único revisor humano (mrcastilla8, 2026-12-08): prohibido afirmar acuerdo interevaluador; no inventar adjudicaciones C2"
+        ]
+      },
+      "gate": "V5"
     }
   ]
 }

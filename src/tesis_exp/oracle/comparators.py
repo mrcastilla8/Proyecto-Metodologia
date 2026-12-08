@@ -368,17 +368,25 @@ def compare_tables(
                 details=["equivalencia de multiconjunto verificada"],
             )
         if set(act_bag.keys()) == set(exp_bag.keys()):
+            diff_keys = [k for k in exp_bag if exp_bag[k] != act_bag[k]]
             return ComparisonResult(
                 equivalent=False,
                 structural_valid=True,
                 mismatch_kind=MismatchKind.MULTIPLICITY_MISMATCH,
                 details=["mismas filas únicas pero multiplicidad de duplicados distinta"],
+                first_witness={"key_sample": str(diff_keys[0]), "expected_count": exp_bag[diff_keys[0]], "actual_count": act_bag[diff_keys[0]]} if diff_keys else None,
             )
+        missing_in_actual = list((exp_bag - act_bag).elements())
+        extra_in_actual = list((act_bag - exp_bag).elements())
         return ComparisonResult(
             equivalent=False,
             structural_valid=True,
             mismatch_kind=MismatchKind.VALUE_MISMATCH,
             details=["discrepancia en multiconjunto de filas"],
+            first_witness={
+                "expected_sample": str(missing_in_actual[0]) if missing_in_actual else None,
+                "actual_sample": str(extra_in_actual[0]) if extra_in_actual else None,
+            },
         )
 
     # Con tolerancias numéricas: agrupar por columnas exactas (sin tolerancia) para evitar O(N^2)
