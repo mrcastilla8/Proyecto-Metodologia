@@ -3,7 +3,7 @@
 - **Identificador PrepBench:** `case_032`
 - **Versión y commit fuente:** PrepBench `v0.1.0` (`993a3139da932e144d588f7b775d092827fc89c8`), modo `clarified`
 - **Hash de `query_full.md`:** `4c837826879d3e02c2ef7e45936e5558e8552d50786e77a989b77ac72e68fabb`
-- **Estado de revisión humana:** `PENDIENTE`
+- **Estado de revisión humana:** `APROBADO` (`mrcastilla8`, `2026-12-08`, dentro de su dominio y límites documentados)
 
 ## Entradas y esquemas
 

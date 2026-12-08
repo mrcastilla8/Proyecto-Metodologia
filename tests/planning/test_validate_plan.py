@@ -46,6 +46,23 @@ class TestPlanValidator(unittest.TestCase):
         self.change_task(r, 'WP-04-T09','status','COMPLETADO')
         self.assertTrue(any('sin aprobación humana' in e for e in check_plan(r,check_hashes=False)))
 
+    def test_restricted_review_requires_documented_restrictions(self):
+        r = self.make_temp_plan()
+        self.change_task(r, 'WP-04-T09', 'technical_review', 'APROBADA')
+        self.change_task(r, 'WP-04-T09', 'methodological_review', 'RESTRINGIDA')
+        self.change_task(r, 'WP-04-T09', 'status', 'COMPLETADO')
+        self.assertTrue(any('RESTRINGIDA sin methodological_restrictions' in e for e in check_plan(r, check_hashes=False)))
+
+        self.change_task(r, 'WP-04-T09', 'methodological_restrictions', ['Uso restringido al dominio validado'])
+        self.assertEqual(check_plan(r, check_hashes=False), [])
+
+    def test_rejected_review_cannot_complete(self):
+        r = self.make_temp_plan()
+        self.change_task(r, 'WP-04-T09', 'technical_review', 'APROBADA')
+        self.change_task(r, 'WP-04-T09', 'methodological_review', 'RECHAZADA')
+        self.change_task(r, 'WP-04-T09', 'status', 'COMPLETADO')
+        self.assertTrue(any('sin aprobación humana' in e for e in check_plan(r, check_hashes=False)))
+
     def test_broken_local_link(self):
         r = self.make_temp_plan()
         with (r/'README.md').open('a',encoding='utf-8') as f:

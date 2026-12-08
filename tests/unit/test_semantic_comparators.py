@@ -21,6 +21,7 @@ from tesis_exp.oracle.classification import (
 from tesis_exp.oracle.comparators import (
     MismatchKind,
     TabularData,
+    compare_content_and_order,
     compare_tables,
 )
 
@@ -223,3 +224,60 @@ def test_pandas_dataframe_adapter_if_installed():
     spec = _spec_for_tests(order_sensitive=False)
     res = compare_tables(df_a, df_b, policy=spec.equivalence, output_columns=spec.output_columns)
     assert res.equivalent is True
+
+
+def test_compare_content_and_order_and_partial_disputed_aspect():
+    spec_ord = _spec_for_tests(order_sensitive=True, order_by=["k"])
+    expected = TabularData(columns=("k", "v"), rows=({"k": "a", "v": 1.0}, {"k": "b", "v": 2.0}))
+    swapped = TabularData(columns=("k", "v"), rows=({"k": "b", "v": 2.0}, {"k": "a", "v": 1.0}))
+    wrong_val = TabularData(columns=("k", "v"), rows=({"k": "b", "v": 2.0}, {"k": "a", "v": 9.0}))
+    bad_struct = TabularData(columns=("k",), rows=({"k": "a"}, {"k": "b"}))
+
+    sep = compare_content_and_order(swapped, expected, spec_ord)
+    assert sep.structural_valid is True
+    assert sep.content_equivalent is True
+    assert sep.order_equivalent is False
+
+    # Con orden disputado: contenido conforme -> INDETERMINADO (no DEFECTO_CONFIRMADO ni CONFORME)
+    cls_order_only = classify_functional_result(
+        ExecutionOutcomeInput(
+            execution_succeeded=True,
+            reference_disputed=True,
+            disputed_aspects=["order"],
+            actual_output=swapped,
+        ),
+        expected,
+        spec_ord,
+    )
+    assert cls_order_only.outcome == FunctionalOutcome.INDETERMINADO
+    assert cls_order_only.is_silent_semantic_candidate is False
+    assert cls_order_only.evaluated_non_disputed_aspects == ["structure", "content"]
+    assert cls_order_only.disputed_aspects == ["order"]
+
+    # Con orden disputado: discrepancia real en contenido sí es DISCREPANCIA_FUNCIONAL
+    cls_bad_content = classify_functional_result(
+        ExecutionOutcomeInput(
+            execution_succeeded=True,
+            reference_disputed=True,
+            disputed_aspects=["order"],
+            actual_output=wrong_val,
+        ),
+        expected,
+        spec_ord,
+    )
+    assert cls_bad_content.outcome == FunctionalOutcome.DISCREPANCIA_FUNCIONAL
+    assert cls_bad_content.is_silent_semantic_candidate is True
+
+    # Con orden disputado: estructura inválida no se relaja
+    cls_bad_struct = classify_functional_result(
+        ExecutionOutcomeInput(
+            execution_succeeded=True,
+            reference_disputed=True,
+            disputed_aspects=["order"],
+            actual_output=bad_struct,
+        ),
+        expected,
+        spec_ord,
+    )
+    assert cls_bad_struct.outcome == FunctionalOutcome.SALIDA_ESTRUCTURALMENTE_INVALIDA
+    assert cls_bad_struct.is_silent_semantic_candidate is False

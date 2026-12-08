@@ -3,7 +3,7 @@
 - **Identificador PrepBench:** `case_022`
 - **Versión y commit fuente:** PrepBench `v0.1.0` (`993a3139da932e144d588f7b775d092827fc89c8`), modo `clarified`
 - **Hash de `query_full.md`:** `ba756d805912820fe9c82dc217ebc402323207e6cdccbca4b4f371481e2f09e6`
-- **Estado de revisión humana:** `PENDIENTE`
+- **Estado de revisión humana:** `RESTRINGIDO` (`mrcastilla8`, `2026-12-08`: cálculo exige orden cronológico real con primeras 6 filas nulas; contenido y orden contrastados por separado contra `GT`)
 
 ## Entradas y esquemas
 
