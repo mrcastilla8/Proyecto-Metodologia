@@ -122,6 +122,7 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
         cases_passed=3,
         original_outputs_sha256=out_sha,
         adapted_outputs_sha256=out_sha,
+        verifier_kind="TRUSTED_EXECUTOR",
     )
     frozen = register_and_freeze_sut(
         sut_id="sut_ctrl_01",
@@ -139,6 +140,58 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
     assert frozen.evidence_sha256 == ev_ok.evidence_sha256
     manifest = frozen.to_sut_manifest()
     assert manifest.source_sha256 == frozen.original_sha256
+
+    # Adaptación mecánica solo de ruta en read_csv con ejecutor confiable -> CONGELADO
+    orig_io = "def run(pd):\n    df = pd.read_csv('orig.csv')\n    return df.groupby('A').sum()\n"
+    adap_io = "def run(pd):\n    df = pd.read_csv('sandbox/in.csv')\n    return df.groupby('A').sum()\n"
+    ev_io = build_equivalence_evidence(
+        original_code=orig_io,
+        adapted_code=adap_io,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=2,
+        cases_passed=2,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+        verifier_kind="TRUSTED_EXECUTOR",
+    )
+    frozen_io = register_and_freeze_sut(
+        sut_id="sut_io_path",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig_io,
+        adapted_code=adap_io,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_io,
+        frozen_at_utc=now,
+    )
+    assert frozen_io.freeze_status == "CONGELADO"
+
+    # Evidencia autodeclarada por llamador (CALLER_DECLARED) debe bloquearse
+    ev_caller = build_equivalence_evidence(
+        original_code=orig,
+        adapted_code=adapted_ok,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=3,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+    )
+    caller_blocked = register_and_freeze_sut(
+        sut_id="sut_caller_declared",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig,
+        adapted_code=adapted_ok,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_caller,
+        frozen_at_utc=now,
+    )
+    assert caller_blocked.freeze_status == "RECHAZADO"
+    assert any("CALLER_DECLARED" in r for r in caller_blocked.rejection_reasons)
 
     # 1. Prohibida auto-certificación booleana sin evidencia
     no_ev = register_and_freeze_sut(
@@ -222,19 +275,31 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
     assert fail_res.freeze_status == "RECHAZADO"
     assert any("fallida" in r for r in fail_res.rejection_reasons)
 
-    # 5. Cambio algorítmico sum -> mean rechazado
-    rejected_algo = register_and_freeze_sut(
-        sut_id="sut_ctrl_02",
+    # 5. Cambio algorítmico sum -> mean rechazado incluso con banderas True y evidencia fabricada coherente
+    adapted_mean = "def run(df):\n    return df.groupby('A').mean()\n"
+    ev_fabricated = build_equivalence_evidence(
+        original_code=orig,
+        adapted_code=adapted_mean,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=3,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+        verifier_kind="TRUSTED_EXECUTOR",
+    )
+    rejected_algo_spoofed = register_and_freeze_sut(
+        sut_id="sut_ctrl_02_spoofed",
         task_id="case_001",
         provenance="C1",
         frozen_version="1.0.0",
         original_code=orig,
-        adapted_code="def run(df):\n    return df.groupby('A').mean()\n",
-        equivalence_verified=False,
-        algorithm_untouched=False,
+        adapted_code=adapted_mean,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_fabricated,
         frozen_at_utc=now,
     )
-    assert rejected_algo.freeze_status == "RECHAZADO"
-    assert len(rejected_algo.rejection_reasons) >= 2
+    assert rejected_algo_spoofed.freeze_status == "RECHAZADO"
+    assert any("AST" in r for r in rejected_algo_spoofed.rejection_reasons)
     with pytest.raises(SUTRegistrationError):
-        rejected_algo.to_sut_manifest()
+        rejected_algo_spoofed.to_sut_manifest()

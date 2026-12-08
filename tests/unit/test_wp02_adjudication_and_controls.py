@@ -224,11 +224,35 @@ def test_wp02_t07_blind_adjudication_hides_arm_and_validates_tags():
     assert pkg.audit_mapping.sut_id == "c1_001_omit_blue"
     assert pkg.audit_mapping.source_arm == "A+B"
 
-    # Filtración directa o indirecta debe rechazarse
+    # Datos legítimos con letras A/B y palabras técnicas se conservan sin falsos positivos
+    legit_pkg = build_blind_review_package(
+        adjudication_id="adj_002",
+        task_id="case_001",
+        sut_id="c2_001_cand_01",
+        corpus="C2",
+        sut_sha256=SHA_A,
+        reference_id="c0_case_001_v1.0.0",
+        reference_sha256=SHA_B,
+        witness_input={"Dealership": "A", "Product": "B", "Group": "Wholesale"},
+        sut_output={"Total Cars Sold": 3},
+        reference_output={"Total Cars Sold": 7},
+        discrepancy_facts={"dealership": "A", "product": "B"},
+        discrepancy_summary="Diferencia en Dealership A y Producto B para Total Cars Sold",
+        source_arm="B",
+    )
+    assert legit_pkg.reviewer_prompt.witness_input_summary["Dealership"] == "A"
+    assert "Dealership A" in legit_pkg.reviewer_prompt.discrepancy_summary
+
+    # Filtración directa o indirecta debe rechazarse (texto libre y metadatos anidados)
     for bad_kw in (
         {"discrepancy_summary": "Detectado en brazo A+B sobre c1_001_omit_blue"},
+        {"discrepancy_summary": "Hallazgo mediante estrategia A en evaluación"},
+        {"discrepancy_summary": "Alerta reportada por método B"},
+        {"discrepancy_summary": "Diferencia observada en grupo A+B"},
         {"discrepancy_summary": "Violación de MR-02 en prueba metamórfica"},
         {"witness_input": {"nested": {"strategy": "A"}}},
+        {"witness_input": {"nested": {"grupo": "A+B"}}},
+        {"discrepancy_facts": {"meta": {"método": "B"}}},
         {"discrepancy_facts": {"note": "origen de alerta A"}},
     ):
         kwargs = {

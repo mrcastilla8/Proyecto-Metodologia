@@ -3,11 +3,14 @@
 Reglas metodológicas:
 - Un adaptador solo puede ajustar E/S mecánica (rutas de entrada/salida), nunca la lógica algorítmica.
 - Debe conservar el código original, su SHA-256, el diff y pasar prueba de equivalencia verificable.
-- Booleanos autodeclarados sin manifiesto de evidencia no congelan un SUT adaptado.
+- Booleanos autodeclarados o evidencia sin verificador confiable no congelan un SUT adaptado.
+- La política AST verifica que no existan cambios algorítmicos/estructurales más allá de comentarios,
+  formato o literales de ruta en llamadas de E/S reconocidas.
 - En esta fase no se crean ni congelan programas C2 reales (eso ocurre en WP-07-T04).
 """
 from __future__ import annotations
 
+import ast
 from datetime import datetime
 import difflib
 import hashlib
@@ -18,9 +21,59 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from tesis_exp.contracts.models import ReviewState, SUTManifest, require_sha256, require_utc
 
+_IO_CALL_NAMES = frozenset({
+    "read_csv",
+    "to_csv",
+    "read_parquet",
+    "to_parquet",
+    "open",
+    "Path",
+    "load_csv_raw",
+})
+
 
 class SUTRegistrationError(ValueError):
     """Error cuando un SUT o adaptación incumple las reglas de congelamiento."""
+
+
+class _IOPathNormalizer(ast.NodeTransformer):
+    """Normaliza literales de cadena dentro de llamadas de E/S reconocidas para comparar AST."""
+
+    def visit_Call(self, node: ast.Call) -> ast.AST:
+        func_name: str | None = None
+        if isinstance(node.func, ast.Name):
+            func_name = node.func.id
+        elif isinstance(node.func, ast.Attribute):
+            func_name = node.func.attr
+
+        self.generic_visit(node)
+        if func_name in _IO_CALL_NAMES:
+            new_args = [
+                ast.Constant(value="__IO_PATH__") if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else arg
+                for arg in node.args
+            ]
+            node.args = new_args
+            for kw in node.keywords:
+                if kw.arg in {"filepath_or_buffer", "path", "path_or_buf", "file"} and isinstance(kw.value, ast.Constant) and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                    kw.value = ast.Constant(value="__IO_PATH__")
+        return node
+
+
+def verify_mechanical_io_adaptation(original_code: str, adapted_code: str) -> tuple[bool, str | None]:
+    """Verifica mediante AST que la adaptación solo cambie comentarios/espacios o rutas de E/S."""
+    try:
+        orig_ast = ast.parse(original_code)
+        adap_ast = ast.parse(adapted_code)
+    except SyntaxError as exc:
+        return False, f"código no parseable en AST para verificar adaptación mecánica: {exc.msg}"
+
+    norm_orig = _IOPathNormalizer().visit(orig_ast)
+    norm_adap = _IOPathNormalizer().visit(adap_ast)
+    ast.fix_missing_locations(norm_orig)
+    ast.fix_missing_locations(norm_adap)
+    if ast.dump(norm_orig) != ast.dump(norm_adap):
+        return False, "modificación algorítmica o estructural detectada en AST (no limitada a E/S mecánica)"
+    return True, None
 
 
 class EquivalenceEvidence(BaseModel):
@@ -28,7 +81,7 @@ class EquivalenceEvidence(BaseModel):
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    schema_version: str = "1.0"
+    schema_version: str = "1.1"
     pair_original_sha256: str
     pair_adapted_sha256: str
     fixture_manifest_sha256: str
@@ -36,6 +89,7 @@ class EquivalenceEvidence(BaseModel):
     cases_passed: int = Field(ge=0)
     original_outputs_sha256: str
     adapted_outputs_sha256: str
+    verifier_kind: Literal["TRUSTED_EXECUTOR", "CALLER_DECLARED"] = "CALLER_DECLARED"
     evidence_sha256: str
 
     @field_validator(
@@ -140,6 +194,7 @@ def compute_equivalence_evidence_sha256(
     cases_passed: int,
     original_outputs_sha256: str,
     adapted_outputs_sha256: str,
+    verifier_kind: Literal["TRUSTED_EXECUTOR", "CALLER_DECLARED"] = "CALLER_DECLARED",
 ) -> str:
     payload = {
         "pair_original_sha256": pair_original_sha256,
@@ -149,6 +204,7 @@ def compute_equivalence_evidence_sha256(
         "cases_passed": cases_passed,
         "original_outputs_sha256": original_outputs_sha256,
         "adapted_outputs_sha256": adapted_outputs_sha256,
+        "verifier_kind": verifier_kind,
     }
     return _sha256_str(json.dumps(payload, sort_keys=True, ensure_ascii=False))
 
@@ -162,6 +218,7 @@ def build_equivalence_evidence(
     cases_passed: int,
     original_outputs_sha256: str,
     adapted_outputs_sha256: str,
+    verifier_kind: Literal["TRUSTED_EXECUTOR", "CALLER_DECLARED"] = "CALLER_DECLARED",
 ) -> EquivalenceEvidence:
     orig_sha = _sha256_str(original_code)
     adap_sha = _sha256_str(adapted_code)
@@ -173,6 +230,7 @@ def build_equivalence_evidence(
         cases_passed=cases_passed,
         original_outputs_sha256=original_outputs_sha256,
         adapted_outputs_sha256=adapted_outputs_sha256,
+        verifier_kind=verifier_kind,
     )
     return EquivalenceEvidence(
         pair_original_sha256=orig_sha,
@@ -182,6 +240,7 @@ def build_equivalence_evidence(
         cases_passed=cases_passed,
         original_outputs_sha256=original_outputs_sha256,
         adapted_outputs_sha256=adapted_outputs_sha256,
+        verifier_kind=verifier_kind,
         evidence_sha256=ev_sha,
     )
 
@@ -200,7 +259,7 @@ def register_and_freeze_sut(
     declared_diff_sha256: str | None = None,
     frozen_at_utc: datetime,
 ) -> FrozenSUTEntry:
-    """Valida contrato verificable de adaptación/congelamiento y rechaza auto-certificación sin evidencia."""
+    """Valida política AST de modificación mecánica y contrato verificable de equivalencia."""
     orig_sha = _sha256_str(original_code)
     reasons: list[str] = []
 
@@ -231,6 +290,10 @@ def register_and_freeze_sut(
     if not algorithm_untouched:
         reasons.append("modificación algorítmica detectada o no declarada intacta: solo se permite adaptación mecánica de E/S")
 
+    ast_ok, ast_reason = verify_mechanical_io_adaptation(original_code, adapted_code)
+    if not ast_ok and ast_reason:
+        reasons.append(ast_reason)
+
     equiv_ok = False
     ev_sha: str | None = None
     if equivalence_evidence is None:
@@ -245,7 +308,10 @@ def register_and_freeze_sut(
             cases_passed=equivalence_evidence.cases_passed,
             original_outputs_sha256=equivalence_evidence.original_outputs_sha256,
             adapted_outputs_sha256=equivalence_evidence.adapted_outputs_sha256,
+            verifier_kind=equivalence_evidence.verifier_kind,
         )
+        if equivalence_evidence.verifier_kind != "TRUSTED_EXECUTOR":
+            reasons.append("evidencia de equivalencia no verificada por ejecutor confiable (CALLER_DECLARED bloqueado)")
         if equivalence_evidence.pair_original_sha256 != orig_sha or equivalence_evidence.pair_adapted_sha256 != adap_sha:
             reasons.append("evidencia de equivalencia corresponde a un par original/adaptado ajeno")
         if equivalence_evidence.evidence_sha256 != expected_ev_sha:

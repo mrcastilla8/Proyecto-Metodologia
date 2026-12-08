@@ -38,11 +38,38 @@ _FORBIDDEN_META_KEYS = frozenset({
     "strategy",
 })
 
+_CONTEXT_ARM_KEYS = frozenset({
+    "estrategia",
+    "strategy",
+    "metodo",
+    "método",
+    "method",
+    "grupo",
+    "group",
+    "condicion",
+    "condición",
+    "condition",
+    "modalidad",
+    "modality",
+    "tratamiento",
+    "treatment",
+    "experimento",
+    "experiment",
+    "enfoque",
+    "approach",
+})
+
+_ARM_VALUE_RE = re.compile(r"^\s*(?:a\s*\+\s*b|a|b)\s*$", re.IGNORECASE)
+
 _LEAK_PATTERNS = (
-    re.compile(r"\b(?:brazo\s*(?:a\+b|a|b)|arm\s*[:=_-]?\s*(?:a\+b|a|b)|a\+b)\b", re.IGNORECASE),
+    re.compile(
+        r"\b(?:brazo|arm|estrategia|strategy|m[eé]todo|method|grupo|group|condici[oó]n|condition|modalidad|modality|tratamiento|treatment|experimento|experiment|enfoque|approach|alerta(?:\s+de)?|origen(?:\s+de\s+alerta)?)"
+        r"(?:\s*[:=_-]?\s*|\s+de\s+)(?:a\s*\+\s*b|a\b|b\b)",
+        re.IGNORECASE,
+    ),
+    re.compile(r"\b(?:a\s*\+\s*b)\b", re.IGNORECASE),
     re.compile(r"\b(?:or[aá]culo\s+exacto|metam[oó]rfic[ao]s?|mr-\d{2})\b", re.IGNORECASE),
     re.compile(r"\b(?:c0|c1|c2|mutante|corpus)\b", re.IGNORECASE),
-    re.compile(r"\b(?:alerta\s+de\s+(?:a|b|a\+b)|origen\s+de\s+alerta)\b", re.IGNORECASE),
 )
 
 
@@ -61,8 +88,13 @@ def _scan_nested_for_leaks(obj: Any, forbidden_tokens: tuple[str, ...]) -> None:
     if isinstance(obj, dict):
         for k, v in obj.items():
             k_str = str(k)
-            if k_str.lower() in _FORBIDDEN_META_KEYS:
+            k_low = k_str.lower()
+            if k_low in _FORBIDDEN_META_KEYS:
                 raise BlindLeakageError(f"clave de metadato reveladora prohibida en vista ciega: {k_str!r}")
+            if k_low in _CONTEXT_ARM_KEYS and isinstance(v, str) and _ARM_VALUE_RE.fullmatch(v):
+                raise BlindLeakageError(
+                    f"par clave/valor revelador de estrategia experimental en vista ciega: {k_str}={v!r}"
+                )
             _check_text_for_leaks(k_str, forbidden_tokens)
             _scan_nested_for_leaks(v, forbidden_tokens)
     elif isinstance(obj, (list, tuple)):
