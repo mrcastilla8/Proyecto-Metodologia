@@ -8,7 +8,9 @@ from pydantic import ValidationError
 
 from tesis_exp.adjudication.review import (
     BlindAdjudicationSubmission,
+    BlindLeakageError,
     build_blind_review_item,
+    build_blind_review_package,
     hash_evidence_payload,
 )
 from tesis_exp.adjudication.statuses import (
@@ -77,22 +79,33 @@ def test_wp02_t02_status_precedence_never_confuses_failures_with_silent_defects(
 
 def test_wp02_t03_c0_bank_reproducible_and_no_universal_claim():
     controls = evaluate_c0_bank()
-    assert len(controls) == 3
+    assert len(controls) == 8
+    assert {c.task_id for c in controls} == {
+        "case_001", "case_002", "case_003", "case_009",
+        "case_014", "case_019", "case_022", "case_032",
+    }
     for ctrl in controls:
         assert ctrl.corpus == "C0"
-        assert ctrl.development_candidates_covered == "3_of_8"
+        assert ctrl.development_candidates_covered == "8_of_8"
+        assert ctrl.positive_verified is True
+        assert ctrl.boundary_verified is True
         assert ctrl.negative_control_verified is True
         assert ctrl.covered_aspects == EXACT_COVERED_ASPECTS[ctrl.task_id]
         assert ctrl.universal_correctness_claimed is False
-        assert ctrl.human_review == ReviewState.PENDIENTE
+        assert ctrl.human_review == ReviewState.RESTRINGIDO
+        assert len(ctrl.input_sha256) == 64
+        assert len(ctrl.expected_output_sha256) == 64
+        assert len(ctrl.boundary_input_sha256) == 64
+        assert len(ctrl.witness_sha256) == 64
+        assert len(ctrl.declared_limitations) >= 1
 
 
 def test_wp02_t04_c1_mutants_separate_silent_positives_from_equivalent_and_failures():
     mutants = evaluate_c1_mutants()
     by_id = {m.mutant_id: m for m in mutants}
 
-    # 4 mutantes silenciosos positivos con testigo real y confirmación humana separada
-    for mid in ("c1_001_omit_blue", "c1_001_order_desc", "c1_002_last_dup", "c1_003_lt_filter"):
+    # 3 mutantes silenciosos positivos válidos con testigo real y confirmación humana separada
+    for mid in ("c1_001_omit_blue", "c1_002_last_dup", "c1_003_lt_filter"):
         m = by_id[mid]
         assert m.disposition == "VALID_SILENT_MUTANT"
         assert m.auto_verification == "AUTO_DISCREPANCIA_SILENCIOSA"
@@ -102,6 +115,13 @@ def test_wp02_t04_c1_mutants_separate_silent_positives_from_equivalent_and_failu
         assert m.witness_sha256 == m.witness.witness_sha256
         assert m.witness.discrepancy_detail
         assert m.is_llm_c2 is False
+
+    # c1_001_order_desc NO se cuenta como DEF-ORD confirmado mientras el orden de case_001 esté disputado
+    m_ord = by_id["c1_001_order_desc"]
+    assert m_ord.disposition == "INDETERMINADO_ASPECTO_DISPUTADO"
+    assert m_ord.auto_verification == "AUTO_ASPECTO_DISPUTADO"
+    assert m_ord.adjudicated_status == SUTAdjudicationStatus.INDETERMINADO
+    assert m_ord.defect_tags == []
 
     # Mutante equivalente excluido de positivos
     assert by_id["c1_001_equiv_noop"].disposition == "EQUIVALENT_EXCLUDED"
@@ -162,14 +182,16 @@ def test_wp02_t04_mutant_without_concrete_witness_is_indeterminate(monkeypatch):
         res = orig_compare(actual, expected, spec)
         return res.model_copy(update={"first_witness": None})
 
+    from tesis_exp.controls.c1.mutants import mut_case_001_wrong_agg_omit_blue
+
     monkeypatch.setattr("tesis_exp.oracle.classification.compare_against_spec", _no_witness_compare)
     res = evaluate_single_mutant(
         mutant_id="c1_no_wit",
         task_id="case_001",
-        category="orden",
+        category="derivada_agregacion",
         diff_summary="Sin testigo",
-        tags=[DefectTag.DEF_ORD],
-        fn=lambda x: TabularData(columns=run_reference("case_001", x).columns, rows=tuple(reversed(run_reference("case_001", x).rows))),
+        tags=[DefectTag.DEF_DERIV],
+        fn=mut_case_001_wrong_agg_omit_blue,
         valid_in=valid_in,
         spec=specs["case_001"],
     )
@@ -179,7 +201,7 @@ def test_wp02_t04_mutant_without_concrete_witness_is_indeterminate(monkeypatch):
 
 
 def test_wp02_t07_blind_adjudication_hides_arm_and_validates_tags():
-    item = build_blind_review_item(
+    pkg = build_blind_review_package(
         adjudication_id="adj_001",
         task_id="case_001",
         sut_id="c1_001_omit_blue",
@@ -187,12 +209,45 @@ def test_wp02_t07_blind_adjudication_hides_arm_and_validates_tags():
         sut_sha256=SHA_A,
         reference_id="c0_case_001_v1.0.0",
         reference_sha256=SHA_B,
-        witness_input={"row": 0},
+        witness_input={"row": 0, "Blue Cars": 4},
         sut_output={"Total Cars Sold": 3},
         reference_output={"Total Cars Sold": 7},
-        discrepancy_summary="Omite Blue Cars",
+        discrepancy_facts={"column": "Total Cars Sold", "expected": 7, "actual": 3},
+        discrepancy_summary="Omite Blue Cars en el cálculo de Total Cars Sold (Average preservado)",
+        source_arm="A+B",
     )
-    assert "arm" not in item.model_dump()
+    dumped = pkg.reviewer_prompt.model_dump()
+    assert pkg.reviewer_prompt.blind_id.startswith("blind_")
+    for forbidden in ("arm", "source_arm", "sut_id", "corpus", "reference_id", "adjudication_id"):
+        assert forbidden not in dumped
+    assert pkg.audit_mapping.blind_id == pkg.reviewer_prompt.blind_id
+    assert pkg.audit_mapping.sut_id == "c1_001_omit_blue"
+    assert pkg.audit_mapping.source_arm == "A+B"
+
+    # Filtración directa o indirecta debe rechazarse
+    for bad_kw in (
+        {"discrepancy_summary": "Detectado en brazo A+B sobre c1_001_omit_blue"},
+        {"discrepancy_summary": "Violación de MR-02 en prueba metamórfica"},
+        {"witness_input": {"nested": {"strategy": "A"}}},
+        {"discrepancy_facts": {"note": "origen de alerta A"}},
+    ):
+        kwargs = {
+            "adjudication_id": "adj_001",
+            "task_id": "case_001",
+            "sut_id": "c1_001_omit_blue",
+            "corpus": "C1",
+            "sut_sha256": SHA_A,
+            "reference_id": "c0_case_001_v1.0.0",
+            "reference_sha256": SHA_B,
+            "witness_input": {"row": 0},
+            "sut_output": {"Total Cars Sold": 3},
+            "reference_output": {"Total Cars Sold": 7},
+            "discrepancy_summary": "Diferencia en Total Cars Sold",
+            "discrepancy_facts": {},
+        }
+        kwargs.update(bad_kw)
+        with pytest.raises(BlindLeakageError):
+            build_blind_review_item(**kwargs)  # type: ignore[arg-type]
 
     with pytest.raises(ValidationError, match="al menos una etiqueta"):
         BlindAdjudicationSubmission(

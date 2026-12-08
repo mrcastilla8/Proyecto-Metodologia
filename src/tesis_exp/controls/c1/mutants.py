@@ -55,12 +55,14 @@ class MutantClassification(BaseModel):
         "EQUIVALENT_EXCLUDED",
         "TECHNICAL_FAILURE_EXCLUDED",
         "INDETERMINADO_EVIDENCIA_INSUFICIENTE",
+        "INDETERMINADO_ASPECTO_DISPUTADO",
     ]
     auto_verification: Literal[
         "AUTO_DISCREPANCIA_SILENCIOSA",
         "AUTO_EQUIVALENTE",
         "AUTO_FALLO_TECNICO",
         "AUTO_EVIDENCIA_INSUFICIENTE",
+        "AUTO_ASPECTO_DISPUTADO",
     ]
     human_confirmation: ReviewState = ReviewState.PENDIENTE
     adjudicated_status: SUTAdjudicationStatus
@@ -163,6 +165,9 @@ MUTANT_REGISTRY: list[tuple[str, str, str, str, list[DefectTag], Callable[[dict[
 ]
 
 
+DISPUTED_ORDER_TASKS = frozenset({"case_001"})
+
+
 def evaluate_single_mutant(
     *,
     mutant_id: str,
@@ -176,9 +181,15 @@ def evaluate_single_mutant(
 ) -> MutantClassification:
     """Evalúa un mutante C1 exigiendo testigo real y separando verificación automática de confirmación humana."""
     expected_c0 = run_reference(task_id, valid_in)
+    order_disputed = task_id in DISPUTED_ORDER_TASKS and category == "orden"
     try:
         actual = fn(valid_in)
-        exec_in = ExecutionOutcomeInput(execution_succeeded=True, actual_output=actual)
+        exec_in = ExecutionOutcomeInput(
+            execution_succeeded=True,
+            reference_disputed=order_disputed,
+            disputed_aspects=["order"] if order_disputed else [],
+            actual_output=actual,
+        )
     except Exception as exc:
         exec_in = ExecutionOutcomeInput(execution_succeeded=False, failure_reason=type(exc).__name__)
         actual = None
@@ -246,6 +257,17 @@ def evaluate_single_mutant(
         )
 
     if decision.status == SUTAdjudicationStatus.INDETERMINADO:
+        if cls.disputed_aspects:
+            return MutantClassification(
+                mutant_id=mutant_id,
+                task_id=task_id,
+                mutation_category=category,
+                diff_summary=diff_summary,
+                disposition="INDETERMINADO_ASPECTO_DISPUTADO",
+                auto_verification="AUTO_ASPECTO_DISPUTADO",
+                human_confirmation=ReviewState.PENDIENTE,
+                adjudicated_status=decision.status,
+            )
         return MutantClassification(
             mutant_id=mutant_id,
             task_id=task_id,

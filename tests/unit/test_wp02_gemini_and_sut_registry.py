@@ -13,7 +13,11 @@ from tesis_exp.generation.gemini_client import (
     TransportResponse,
     build_endpoint_url,
 )
-from tesis_exp.sut.registry import SUTRegistrationError, register_and_freeze_sut
+from tesis_exp.sut.registry import (
+    SUTRegistrationError,
+    build_equivalence_evidence,
+    register_and_freeze_sut,
+)
 
 
 def test_gemini_client_blocks_live_calls_by_default():
@@ -107,7 +111,18 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
     now = datetime.now(timezone.utc)
     orig = "def run(df):\n    return df.groupby('A').sum()\n"
     adapted_ok = "def run(df):\n    # IO adapter\n    return df.groupby('A').sum()\n"
+    manifest_sha = "1" * 64
+    out_sha = "2" * 64
 
+    ev_ok = build_equivalence_evidence(
+        original_code=orig,
+        adapted_code=adapted_ok,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=3,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+    )
     frozen = register_and_freeze_sut(
         sut_id="sut_ctrl_01",
         task_id="case_001",
@@ -117,12 +132,97 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
         adapted_code=adapted_ok,
         equivalence_verified=True,
         algorithm_untouched=True,
+        equivalence_evidence=ev_ok,
         frozen_at_utc=now,
     )
     assert frozen.freeze_status == "CONGELADO"
+    assert frozen.evidence_sha256 == ev_ok.evidence_sha256
     manifest = frozen.to_sut_manifest()
     assert manifest.source_sha256 == frozen.original_sha256
 
+    # 1. Prohibida auto-certificación booleana sin evidencia
+    no_ev = register_and_freeze_sut(
+        sut_id="sut_no_ev",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig,
+        adapted_code=adapted_ok,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        frozen_at_utc=now,
+    )
+    assert no_ev.freeze_status == "RECHAZADO"
+    assert any("falta evidencia verificable" in r for r in no_ev.rejection_reasons)
+
+    # 2. Hash ajeno (evidencia generada para otro código)
+    ev_foreign = build_equivalence_evidence(
+        original_code="def run(df):\n    return df\n",
+        adapted_code=adapted_ok,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=3,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+    )
+    foreign_res = register_and_freeze_sut(
+        sut_id="sut_foreign",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig,
+        adapted_code=adapted_ok,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_foreign,
+        frozen_at_utc=now,
+    )
+    assert foreign_res.freeze_status == "RECHAZADO"
+    assert any("ajeno" in r for r in foreign_res.rejection_reasons)
+
+    # 3. Diff falsificado
+    fake_diff = register_and_freeze_sut(
+        sut_id="sut_fake_diff",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig,
+        adapted_code=adapted_ok,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_ok,
+        declared_diff_sha256="f" * 64,
+        frozen_at_utc=now,
+    )
+    assert fake_diff.freeze_status == "RECHAZADO"
+    assert any("diff falsificado" in r for r in fake_diff.rejection_reasons)
+
+    # 4. Equivalencia fallida sobre fixtures
+    ev_fail = build_equivalence_evidence(
+        original_code=orig,
+        adapted_code=adapted_ok,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=2,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256="3" * 64,
+    )
+    fail_res = register_and_freeze_sut(
+        sut_id="sut_fail_eq",
+        task_id="case_001",
+        provenance="C0",
+        frozen_version="1.0.0",
+        original_code=orig,
+        adapted_code=adapted_ok,
+        equivalence_verified=True,
+        algorithm_untouched=True,
+        equivalence_evidence=ev_fail,
+        frozen_at_utc=now,
+    )
+    assert fail_res.freeze_status == "RECHAZADO"
+    assert any("fallida" in r for r in fail_res.rejection_reasons)
+
+    # 5. Cambio algorítmico sum -> mean rechazado
     rejected_algo = register_and_freeze_sut(
         sut_id="sut_ctrl_02",
         task_id="case_001",
@@ -135,6 +235,6 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
         frozen_at_utc=now,
     )
     assert rejected_algo.freeze_status == "RECHAZADO"
-    assert len(rejected_algo.rejection_reasons) == 2
+    assert len(rejected_algo.rejection_reasons) >= 2
     with pytest.raises(SUTRegistrationError):
         rejected_algo.to_sut_manifest()

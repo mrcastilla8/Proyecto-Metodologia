@@ -1,14 +1,19 @@
 """Interfaz de adjudicación ciega e independiente (WP-02-T07).
 
-Regla metodológica: el paquete de revisión presentado al investigador oculta el
-brazo experimental (A, B, A+B) que originó la alerta y no permite que la alerta
-de prueba decida por sí sola la etiqueta de verdad.
+Regla metodológica:
+- La vista entregada al revisor humano usa un `blind_id` neutral y oculta el brazo
+  experimental (`A`, `B`, `A+B`), `sut_id`, `corpus` y metadatos de procedencia.
+- El mapeo `blind_id -> identificadores/procedencia originales` se conserva en el plano
+  de auditoría (`BlindAuditMapping`), fuera del payload del revisor.
+- El ocultamiento reduce el riesgo de sesgo, pero no garantiza ausencia absoluta de inferencias.
+- Único revisor humano (`mrcastilla8`): prohibido afirmar acuerdo interevaluador.
 """
 from __future__ import annotations
 
 from datetime import datetime
 import hashlib
 import json
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -17,12 +22,78 @@ from tesis_exp.adjudication.statuses import DefectTag, SUTAdjudicationStatus
 from tesis_exp.contracts.models import AdjudicationRecord, ReviewState, require_sha256, require_utc
 
 
+class BlindLeakageError(ValueError):
+    """Error cuando un payload de revisión ciega filtra brazo, origen o identificador revelador."""
+
+
+_FORBIDDEN_META_KEYS = frozenset({
+    "arm",
+    "source_arm",
+    "brazo",
+    "corpus",
+    "sut_id",
+    "reference_id",
+    "mutant_id",
+    "alert_origin",
+    "strategy",
+})
+
+_LEAK_PATTERNS = (
+    re.compile(r"\b(?:brazo\s*(?:a\+b|a|b)|arm\s*[:=_-]?\s*(?:a\+b|a|b)|a\+b)\b", re.IGNORECASE),
+    re.compile(r"\b(?:or[aá]culo\s+exacto|metam[oó]rfic[ao]s?|mr-\d{2})\b", re.IGNORECASE),
+    re.compile(r"\b(?:c0|c1|c2|mutante|corpus)\b", re.IGNORECASE),
+    re.compile(r"\b(?:alerta\s+de\s+(?:a|b|a\+b)|origen\s+de\s+alerta)\b", re.IGNORECASE),
+)
+
+
+def _check_text_for_leaks(text: str, forbidden_tokens: tuple[str, ...]) -> None:
+    low = text.lower()
+    for tok in forbidden_tokens:
+        if len(tok) >= 4 and tok.lower() in low:
+            raise BlindLeakageError(f"filtración de identificador revelador en vista ciega: {tok!r}")
+    for pat in _LEAK_PATTERNS:
+        m = pat.search(text)
+        if m:
+            raise BlindLeakageError(f"filtración de procedencia o brazo en vista ciega: {m.group(0)!r}")
+
+
+def _scan_nested_for_leaks(obj: Any, forbidden_tokens: tuple[str, ...]) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            k_str = str(k)
+            if k_str.lower() in _FORBIDDEN_META_KEYS:
+                raise BlindLeakageError(f"clave de metadato reveladora prohibida en vista ciega: {k_str!r}")
+            _check_text_for_leaks(k_str, forbidden_tokens)
+            _scan_nested_for_leaks(v, forbidden_tokens)
+    elif isinstance(obj, (list, tuple)):
+        for item in obj:
+            _scan_nested_for_leaks(item, forbidden_tokens)
+    elif isinstance(obj, str):
+        _check_text_for_leaks(obj, forbidden_tokens)
+
+
 class BlindReviewPromptItem(BaseModel):
-    """Vista ciega para el revisor humano: sin campo de brazo experimental (A/B/A+B)."""
+    """Vista ciega neutral para el revisor humano: sin brazo, corpus ni sut_id revelador."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    schema_version: str = "2.0"
+    blind_id: str = Field(min_length=1)
+    task_id: str = Field(min_length=1)
+    witness_input_summary: dict[str, Any]
+    sut_output_summary: dict[str, Any]
+    reference_output_summary: dict[str, Any]
+    discrepancy_facts: dict[str, Any] = Field(default_factory=dict)
+    discrepancy_summary: str = Field(min_length=1)
+
+
+class BlindAuditMapping(BaseModel):
+    """Mapeo protegido en el plano de auditoría (no entregado al revisor)."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     schema_version: str = "1.0"
+    blind_id: str = Field(min_length=1)
     adjudication_id: str = Field(min_length=1)
     task_id: str = Field(min_length=1)
     sut_id: str = Field(min_length=1)
@@ -30,16 +101,22 @@ class BlindReviewPromptItem(BaseModel):
     sut_sha256: str
     reference_id: str = Field(min_length=1)
     reference_sha256: str
-    witness_input_summary: dict[str, Any]
-    sut_output_summary: dict[str, Any]
-    reference_output_summary: dict[str, Any]
-    discrepancy_summary: str = Field(min_length=1)
+    source_arm: Literal["A", "B", "A+B"] | None = None
 
     @field_validator("sut_sha256", "reference_sha256")
     @classmethod
     def valid_hashes(cls, value: str) -> str:
         require_sha256(value)
         return value
+
+
+class BlindReviewPackage(BaseModel):
+    """Separa el payload entregado al revisor del mapeo privado de auditoría."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    reviewer_prompt: BlindReviewPromptItem
+    audit_mapping: BlindAuditMapping
 
 
 class BlindAdjudicationSubmission(BaseModel):
@@ -107,6 +184,60 @@ class BlindAdjudicationSubmission(BaseModel):
         )
 
 
+def _derive_blind_id(adjudication_id: str, task_id: str, sut_id: str) -> str:
+    digest = hashlib.sha256(f"{adjudication_id}|{task_id}|{sut_id}".encode("utf-8")).hexdigest()[:12]
+    return f"blind_{digest}"
+
+
+def build_blind_review_package(
+    *,
+    adjudication_id: str,
+    task_id: str,
+    sut_id: str,
+    corpus: Literal["C0", "C1", "C2"],
+    sut_sha256: str,
+    reference_id: str,
+    reference_sha256: str,
+    witness_input: dict[str, Any],
+    sut_output: dict[str, Any],
+    reference_output: dict[str, Any],
+    discrepancy_summary: str,
+    discrepancy_facts: dict[str, Any] | None = None,
+    source_arm: Literal["A", "B", "A+B"] | None = None,
+) -> BlindReviewPackage:
+    """Construye la vista ciega neutral y el mapeo privado de auditoría rechazando filtraciones."""
+    facts = discrepancy_facts or {}
+    forbidden_tokens = (sut_id, reference_id, adjudication_id)
+    _check_text_for_leaks(discrepancy_summary, forbidden_tokens)
+    _scan_nested_for_leaks(witness_input, forbidden_tokens)
+    _scan_nested_for_leaks(sut_output, forbidden_tokens)
+    _scan_nested_for_leaks(reference_output, forbidden_tokens)
+    _scan_nested_for_leaks(facts, forbidden_tokens)
+
+    blind_id = _derive_blind_id(adjudication_id, task_id, sut_id)
+    prompt = BlindReviewPromptItem(
+        blind_id=blind_id,
+        task_id=task_id,
+        witness_input_summary=witness_input,
+        sut_output_summary=sut_output,
+        reference_output_summary=reference_output,
+        discrepancy_facts=facts,
+        discrepancy_summary=discrepancy_summary,
+    )
+    mapping = BlindAuditMapping(
+        blind_id=blind_id,
+        adjudication_id=adjudication_id,
+        task_id=task_id,
+        sut_id=sut_id,
+        corpus=corpus,
+        sut_sha256=sut_sha256,
+        reference_id=reference_id,
+        reference_sha256=reference_sha256,
+        source_arm=source_arm,
+    )
+    return BlindReviewPackage(reviewer_prompt=prompt, audit_mapping=mapping)
+
+
 def build_blind_review_item(
     *,
     adjudication_id: str,
@@ -120,9 +251,11 @@ def build_blind_review_item(
     sut_output: dict[str, Any],
     reference_output: dict[str, Any],
     discrepancy_summary: str,
+    discrepancy_facts: dict[str, Any] | None = None,
+    source_arm: Literal["A", "B", "A+B"] | None = None,
 ) -> BlindReviewPromptItem:
-    """Construye un ítem de revisión ciega excluyendo deliberadamente el brazo experimental."""
-    return BlindReviewPromptItem(
+    """Construye únicamente la vista ciega para el revisor humano."""
+    return build_blind_review_package(
         adjudication_id=adjudication_id,
         task_id=task_id,
         sut_id=sut_id,
@@ -130,11 +263,13 @@ def build_blind_review_item(
         sut_sha256=sut_sha256,
         reference_id=reference_id,
         reference_sha256=reference_sha256,
-        witness_input_summary=witness_input,
-        sut_output_summary=sut_output,
-        reference_output_summary=reference_output,
+        witness_input=witness_input,
+        sut_output=sut_output,
+        reference_output=reference_output,
         discrepancy_summary=discrepancy_summary,
-    )
+        discrepancy_facts=discrepancy_facts,
+        source_arm=source_arm,
+    ).reviewer_prompt
 
 
 def hash_evidence_payload(payload: dict[str, Any]) -> str:

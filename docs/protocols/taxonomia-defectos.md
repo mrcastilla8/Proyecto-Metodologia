@@ -2,7 +2,7 @@
 
 - **Versión:** `1.0.0`
 - **Gate metodológico asociado:** `V1` / `V3` / `V5`
-- **Estado de revisión humana:** `PENDIENTE` *(no aprobada automáticamente por el agente)*
+- **Estado de revisión humana:** `APROBADO` (`mrcastilla8`, `2026-12-08` — taxonomía multietiqueta de 10 códigos `DEF-*` aprobada; unidad primaria `(tarea, SUT_congelado)`)
 
 ## 1. Principios de etiquetado
 

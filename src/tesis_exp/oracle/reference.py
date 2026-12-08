@@ -290,8 +290,12 @@ def ref_case_003(inputs: dict[str, TabularData]) -> TabularData:
 
 def ref_case_009(inputs: dict[str, TabularData]) -> TabularData:
     """Referencia C0 independiente para case_009."""
+    if "input_01.csv" not in inputs or "input_02.csv" not in inputs:
+        raise ReferenceDomainError("case_009 requiere input_01.csv e input_02.csv")
     tweets_tbl = inputs["input_01.csv"]
     stops_tbl = inputs["input_02.csv"]
+    if "Tweet" not in tweets_tbl.columns or "Word" not in stops_tbl.columns:
+        raise ReferenceDomainError("case_009 requiere columnas 'Tweet' y 'Word'")
 
     stop_words = {
         re.sub(r"[^A-Za-z]", "", str(r["Word"])).lower()
@@ -302,6 +306,8 @@ def ref_case_009(inputs: dict[str, TabularData]) -> TabularData:
 
     out_rows: list[dict[str, Any]] = []
     for row in tweets_tbl.rows:
+        if is_na(row.get("Tweet")):
+            raise ReferenceDomainError("Tweet nulo no permitido en case_009")
         tweet_no_handle = str(row["Tweet"]).replace("@C&BSudsCo", "")
         cleaned = re.sub(r"[^A-Za-z ]", "", tweet_no_handle)
         tokens = cleaned.split()
@@ -432,12 +438,19 @@ def ref_case_019(inputs: dict[str, TabularData]) -> TabularData:
 def ref_case_022(inputs: dict[str, TabularData]) -> TabularData:
     """Referencia C0 independiente para case_022."""
     tbl = inputs["input_01.csv"]
+    if "Date" not in tbl.columns or "Sales" not in tbl.columns:
+        raise ReferenceDomainError("case_022 requiere columnas 'Date' y 'Sales'")
     parsed: list[tuple[date, str, float]] = []
     for row in tbl.rows:
-        raw_date = str(row["Date"]).strip()
-        dt = datetime.strptime(raw_date, "%d/%m/%Y").date()
-        sales = float(row["Sales"])
-        parsed.append((dt, raw_date, sales))
+        raw_date = "" if is_na(row.get("Date")) else str(row["Date"]).strip()
+        try:
+            dt = datetime.strptime(raw_date, "%d/%m/%Y").date()
+        except ValueError as exc:
+            raise ReferenceDomainError(f"fecha inválida en case_022 (esperado DD/MM/YYYY): {row.get('Date')!r}") from exc
+        sales_val = _to_float_or_none(row.get("Sales"))
+        if sales_val is None:
+            raise ReferenceDomainError("Sales nulo no permitido en case_022")
+        parsed.append((dt, raw_date, sales_val))
 
     parsed.sort(key=lambda x: x[0])
     out_rows: list[dict[str, Any]] = []
