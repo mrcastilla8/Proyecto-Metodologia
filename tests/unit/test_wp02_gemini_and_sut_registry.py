@@ -17,6 +17,7 @@ from tesis_exp.sut.registry import (
     SUTRegistrationError,
     build_equivalence_evidence,
     register_and_freeze_sut,
+    verify_mechanical_io_adaptation,
 )
 
 
@@ -114,34 +115,51 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
     manifest_sha = "1" * 64
     out_sha = "2" * 64
 
-    ev_ok = build_equivalence_evidence(
-        original_code=orig,
-        adapted_code=adapted_ok,
-        fixture_manifest_sha256=manifest_sha,
-        cases_total=3,
-        cases_passed=3,
-        original_outputs_sha256=out_sha,
-        adapted_outputs_sha256=out_sha,
-        verifier_kind="TRUSTED_EXECUTOR",
-    )
-    frozen = register_and_freeze_sut(
-        sut_id="sut_ctrl_01",
+    # 0. Código original sin adaptación -> CONGELADO conforme al contrato vigente
+    frozen_orig = register_and_freeze_sut(
+        sut_id="sut_orig_01",
         task_id="case_001",
         provenance="C0",
         frozen_version="1.0.0",
         original_code=orig,
-        adapted_code=adapted_ok,
-        equivalence_verified=True,
-        algorithm_untouched=True,
-        equivalence_evidence=ev_ok,
+        adapted_code=None,
         frozen_at_utc=now,
     )
-    assert frozen.freeze_status == "CONGELADO"
-    assert frozen.evidence_sha256 == ev_ok.evidence_sha256
-    manifest = frozen.to_sut_manifest()
-    assert manifest.source_sha256 == frozen.original_sha256
+    assert frozen_orig.freeze_status == "CONGELADO"
+    assert frozen_orig.adaptation_kind == "NONE"
+    manifest = frozen_orig.to_sut_manifest()
+    assert manifest.source_sha256 == frozen_orig.original_sha256
 
-    # Adaptación mecánica solo de ruta en read_csv con ejecutor confiable -> CONGELADO
+    # P1-01: Pruebas positivas de política AST para cambios legítimos de ruta
+    assert verify_mechanical_io_adaptation(
+        "def run(pd):\n    return pd.read_csv('orig.csv', ',')\n",
+        "def run(pd):\n    return pd.read_csv('sandbox/in.csv', ',')\n",
+    )[0] is True
+    assert verify_mechanical_io_adaptation(
+        "def run(df):\n    df.to_csv(path_or_buf='out.csv', sep=',')\n",
+        "def run(df):\n    df.to_csv(path_or_buf='sandbox/out.csv', sep=',')\n",
+    )[0] is True
+    assert verify_mechanical_io_adaptation(
+        "def run():\n    return open('in.csv', 'r')\n",
+        "def run():\n    return open('sandbox/in.csv', 'r')\n",
+    )[0] is True
+
+    # P1-01: Pruebas negativas — no normalizar modos de apertura ni separadores
+    assert verify_mechanical_io_adaptation(
+        'f = open("input.csv", "r")\n',
+        'f = open("input.csv", "w")\n',
+    )[0] is False
+    assert verify_mechanical_io_adaptation(
+        'df = pd.read_csv("in.csv", ",")\n',
+        'df = pd.read_csv("in.csv", ";")\n',
+    )[0] is False
+    assert verify_mechanical_io_adaptation(
+        'df.to_csv("out.csv", ",")\n',
+        'df.to_csv("out.csv", ";")\n',
+    )[0] is False
+
+    # P1-02: Política de fallo seguro — incluso con AST mecánico y TRUSTED_EXECUTOR coherente,
+    # no se autoriza congelamiento mientras no exista verificador real conectado (WP-05-T03)
     orig_io = "def run(pd):\n    df = pd.read_csv('orig.csv')\n    return df.groupby('A').sum()\n"
     adap_io = "def run(pd):\n    df = pd.read_csv('sandbox/in.csv')\n    return df.groupby('A').sum()\n"
     ev_io = build_equivalence_evidence(
@@ -154,7 +172,7 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
         adapted_outputs_sha256=out_sha,
         verifier_kind="TRUSTED_EXECUTOR",
     )
-    frozen_io = register_and_freeze_sut(
+    blocked_io = register_and_freeze_sut(
         sut_id="sut_io_path",
         task_id="case_001",
         provenance="C0",
@@ -166,7 +184,10 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
         equivalence_evidence=ev_io,
         frozen_at_utc=now,
     )
-    assert frozen_io.freeze_status == "CONGELADO"
+    assert blocked_io.freeze_status == "RECHAZADO"
+    assert any("WP-05-T03" in r for r in blocked_io.rejection_reasons)
+    with pytest.raises(SUTRegistrationError):
+        blocked_io.to_sut_manifest()
 
     # Evidencia autodeclarada por llamador (CALLER_DECLARED) debe bloquearse
     ev_caller = build_equivalence_evidence(
@@ -192,6 +213,17 @@ def test_sut_registry_accepts_io_adaptation_and_rejects_algorithm_change():
     )
     assert caller_blocked.freeze_status == "RECHAZADO"
     assert any("CALLER_DECLARED" in r for r in caller_blocked.rejection_reasons)
+
+    ev_ok = build_equivalence_evidence(
+        original_code=orig,
+        adapted_code=adapted_ok,
+        fixture_manifest_sha256=manifest_sha,
+        cases_total=3,
+        cases_passed=3,
+        original_outputs_sha256=out_sha,
+        adapted_outputs_sha256=out_sha,
+        verifier_kind="TRUSTED_EXECUTOR",
+    )
 
     # 1. Prohibida auto-certificación booleana sin evidencia
     no_ev = register_and_freeze_sut(

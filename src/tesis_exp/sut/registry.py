@@ -21,15 +21,16 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 from tesis_exp.contracts.models import ReviewState, SUTManifest, require_sha256, require_utc
 
-_IO_CALL_NAMES = frozenset({
-    "read_csv",
-    "to_csv",
-    "read_parquet",
-    "to_parquet",
-    "open",
-    "Path",
-    "load_csv_raw",
-})
+# Reglas estrictas por función: (índices posicionales de ruta, kwargs de ruta)
+_IO_PATH_RULES: dict[str, tuple[frozenset[int], frozenset[str]]] = {
+    "read_csv": (frozenset({0}), frozenset({"filepath_or_buffer"})),
+    "to_csv": (frozenset({0}), frozenset({"path_or_buf"})),
+    "read_parquet": (frozenset({0}), frozenset({"path"})),
+    "to_parquet": (frozenset({0}), frozenset({"path"})),
+    "open": (frozenset({0}), frozenset({"file"})),
+    "Path": (frozenset({0}), frozenset()),
+    "load_csv_raw": (frozenset({0}), frozenset({"path"})),
+}
 
 
 class SUTRegistrationError(ValueError):
@@ -37,7 +38,7 @@ class SUTRegistrationError(ValueError):
 
 
 class _IOPathNormalizer(ast.NodeTransformer):
-    """Normaliza literales de cadena dentro de llamadas de E/S reconocidas para comparar AST."""
+    """Normaliza únicamente parámetros inequívocos de ruta en llamadas de E/S reconocidas."""
 
     def visit_Call(self, node: ast.Call) -> ast.AST:
         func_name: str | None = None
@@ -47,14 +48,24 @@ class _IOPathNormalizer(ast.NodeTransformer):
             func_name = node.func.attr
 
         self.generic_visit(node)
-        if func_name in _IO_CALL_NAMES:
-            new_args = [
-                ast.Constant(value="__IO_PATH__") if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else arg
-                for arg in node.args
+        rule = _IO_PATH_RULES.get(func_name or "")
+        if rule is not None:
+            pos_indices, kw_names = rule
+            # Para Path(...) solo normalizar si recibe un único argumento posicional de ruta
+            if func_name == "Path" and (len(node.args) != 1 or node.keywords):
+                return node
+            node.args = [
+                ast.Constant(value="__IO_PATH__")
+                if idx in pos_indices and isinstance(arg, ast.Constant) and isinstance(arg.value, str)
+                else arg
+                for idx, arg in enumerate(node.args)
             ]
-            node.args = new_args
             for kw in node.keywords:
-                if kw.arg in {"filepath_or_buffer", "path", "path_or_buf", "file"} and isinstance(kw.value, ast.Constant) and isinstance(kw.value, ast.Constant) and isinstance(kw.value.value, str):
+                if (
+                    kw.arg in kw_names
+                    and isinstance(kw.value, ast.Constant)
+                    and isinstance(kw.value.value, str)
+                ):
                     kw.value = ast.Constant(value="__IO_PATH__")
         return node
 
@@ -323,7 +334,12 @@ def register_and_freeze_sut(
             reasons.append("prueba de equivalencia inicial fallida sobre fixtures controlados")
         if not equivalence_verified:
             reasons.append("prueba de equivalencia no marcada como verificada")
-        equiv_ok = len(reasons) == 0
+        # Política de fallo seguro (OE1 / WP-02-T06): sin ejecutor real conectado (WP-05-T03),
+        # ningún objeto EquivalenceEvidence presentado por el llamador certifica equivalencia efectiva.
+        reasons.append(
+            "política de fallo seguro (OE1): sin verificador real de ejecución conectado (WP-05-T03) para certificar equivalencia"
+        )
+        equiv_ok = False
 
     status: Literal["CONGELADO", "RECHAZADO"] = "RECHAZADO" if reasons else "CONGELADO"
     return FrozenSUTEntry(
