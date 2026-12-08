@@ -35,9 +35,13 @@ def check_plan(root: Path = ROOT, *, check_hashes: bool = True) -> list[str]:
         if not t.get('how') or not t.get('deliverable') or not t.get('acceptance') or not t.get('target_path'):
             errors.append(f'{tid}: faltan entregable/procedimiento/aceptación/ruta')
         if not isinstance(t.get('human_gate'), bool): errors.append(f'{tid}: human_gate no booleano')
+        if t.get('methodological_review') == 'RESTRINGIDA':
+            restrictions = t.get('methodological_restrictions')
+            if not isinstance(restrictions, list) or not restrictions or not all(isinstance(r, str) and r.strip() for r in restrictions):
+                errors.append(f'{tid}: revisión RESTRINGIDA sin methodological_restrictions documentadas')
         if t.get('status') == 'COMPLETADO':
             if t.get('technical_review') != 'APROBADA': errors.append(f'{tid}: completado sin validación técnica')
-            if t.get('human_gate') and t.get('methodological_review') != 'APROBADA': errors.append(f'{tid}: completado sin aprobación humana')
+            if t.get('human_gate') and t.get('methodological_review') not in {'APROBADA', 'RESTRINGIDA'}: errors.append(f'{tid}: completado sin aprobación humana')
         for dep in t.get('dependencies', []):
             if dep not in index: errors.append(f'{tid}: dependencia inexistente {dep}')
             if dep == tid: errors.append(f'{tid}: autodependencia')
